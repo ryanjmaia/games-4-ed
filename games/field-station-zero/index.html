@@ -520,18 +520,28 @@ const HATS={
 'hat-prop':'<path d="M38 31a22 19 0 0 1 44 0z" fill="#ff7a59"/><path d="M48 31a12 16 0 0 1 24 0" fill="#ffd23f"/><rect x="58" y="4" width="4" height="10" fill="#555"/><g style="transform-box:fill-box;transform-origin:center;animation:spin 1s linear infinite"><ellipse cx="60" cy="4" rx="22" ry="4" fill="#2ec4b6"/></g>',
 'hat-crown':'<path d="M38 32V14l9 9 13-15 13 15 9-9v18z" fill="#ffd23f" stroke="#c99a10" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="22" r="3.5" fill="#ff7a59"/><circle cx="46" cy="25" r="2.5" fill="#2ec4b6"/><circle cx="74" cy="25" r="2.5" fill="#2ec4b6"/>'
 };
-function pingSVG(ex='normal',hat,cls='ch',acc){hat=hat===undefined?S.ship.hat:hat;acc=acc===undefined?(S.ship.acc||'acc-none'):acc;return `<svg class="art ${cls}" viewBox="0 -16 120 156" aria-hidden="true"><style>.pf{fill:#5ff2e0}.pf .ln{fill:none;stroke:#5ff2e0;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}</style>
-<ellipse cx="45" cy="135" rx="13" ry="6" fill="#ff9f1c"/><ellipse cx="75" cy="135" rx="13" ry="6" fill="#ff9f1c"/>
-<path class="flip" d="M24 80q-16 22-8 46q12-8 16-32z" fill="#1c275a"/><path d="M96 80q16 22 8 46q-12-8-16-32z" fill="#1c275a"/>
-<ellipse cx="60" cy="92" rx="40" ry="44" fill="#2a3a7a"/><path d="M90 66a40 44 0 0 1 0 54q-8-28 0-54z" fill="#1f2c63"/>
-<ellipse cx="60" cy="99" rx="26" ry="32" fill="#eef1fb"/><path d="M38 104h44" stroke="#c9d1ea" stroke-width="2"/><circle cx="60" cy="88" r="5" fill="#2ec4b6"/><circle cx="44" cy="112" r="1.8" fill="#9aa6c8"/><circle cx="76" cy="112" r="1.8" fill="#9aa6c8"/>
-<line x1="60" y1="12" x2="60" y2="-1" stroke="#9aa6c8" stroke-width="4"/><circle class="ant" cx="60" cy="-4" r="5.5" fill="#ff7a59"/>
-<circle cx="60" cy="42" r="32" fill="#2a3a7a"/><path d="M38 22a32 32 0 0 1 30-10" stroke="#4a5ca8" stroke-width="5" fill="none" stroke-linecap="round"/>
-<rect x="34" y="21" width="52" height="33" rx="13" fill="#0d1838"/><g class="pf" transform="translate(11.25 -7.9) scale(.8125 .78)">${EYES[ex]||EYES.normal}</g>
-<circle cx="31" cy="52" r="4.5" fill="#ff8fc2" opacity=".75"/><circle cx="89" cy="52" r="4.5" fill="#ff8fc2" opacity=".75"/>
-<path d="M49 57h22l-11 12z" fill="#ff9f1c"/><path d="M52 60h16" stroke="#d97f0a" stroke-width="2"/>
-${ACCS[acc]||''}<g transform="translate(0 -18)">${HATS[hat]||''}</g></svg>`}
-const ACCS={'acc-none':'','acc-shades':'<path d="M30 30h60v8q-2 12-14 12q-10 0-12-10h-8q-2 10-12 10q-12 0-14-12z" fill="#111"/><path d="M36 34l8 0" stroke="#fff6" stroke-width="3"/>','acc-scarf':'<path d="M34 70q26 12 52 0v10q-26 12-52 0z" fill="#e63946"/><path d="M72 78l6 24h-10z" fill="#e63946"/>'};
+const PEYE=(cx,cy,o={})=>{const sx=o.sx||8.5,sy=o.sy||10.8,ix=o.ix||6,iy=o.iy||8,dy=o.dy||0,dx=o.dx||0;return `<ellipse cx="${cx}" cy="${cy}" rx="${sx}" ry="${sy}" fill="#fff"/><ellipse cx="${cx+dx}" cy="${cy+1+dy}" rx="${ix}" ry="${iy}" fill="#1f3d8a"/><ellipse cx="${cx+dx}" cy="${cy+2+dy}" rx="${ix*.55}" ry="${iy*.6}" fill="#0b1030"/><circle cx="${cx+dx-ix*.35}" cy="${cy-iy*.35+dy}" r="${Math.max(1.6,ix*.38)}" fill="#fff"/><circle cx="${cx+dx+ix*.35}" cy="${cy+iy*.4+dy}" r="1.2" fill="#fff"/>`};
+const PW='fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"';
+const PCE={
+normal:`<g class="blink">${PEYE(46,40,{dx:1})}${PEYE(74,40,{dx:1})}</g>`,
+happy:`<path d="M39 43q7-11 14 0M67 43q7-11 14 0" ${PW}/>`,
+surprised:`<g class="blink">${PEYE(46,40,{sx:9,sy:11.5,ix:4,iy:5})}${PEYE(74,40,{sx:9,sy:11.5,ix:4,iy:5})}</g>`,
+worried:`<g class="blink">${PEYE(46,41,{dy:2})}${PEYE(74,41,{dy:2})}</g><path d="M37 33l16-6M83 33l-16-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+ouch:`<path d="M39 34l12 6-12 6M81 34l-12 6 12 6" ${PW}/>`,
+sleepy:`<path d="M38 42q8 5 16 0M66 42q8 5 16 0" ${PW}/>`,
+proud:`<path d="M39 43q7-11 14 0" ${PW}/>${PEYE(74,40,{dx:1})}`};
+const PBO={happy:3,surprised:6,proud:2,ouch:4};
+const pBeak=o=>!o?'<path d="M52 63h16l-8 8z" fill="#ff9f1c"/>':`<path d="M52 62h16l-8 5z" fill="#ff9f1c"/><path d="M53 ${66+o}h14l-7 5z" fill="#d97f0a"/><path d="M53 65h14l-7 ${o+2}z" fill="#7a2a12"/>`;
+function pingSVG(ex='normal',hat,cls='ch',acc){hat=hat===undefined?S.ship.hat:hat;acc=acc===undefined?(S.ship.acc||'acc-none'):acc;const noHat=!hat||hat==='hat-none';return `<svg class="art ${cls}" viewBox="0 -18 124 162" aria-hidden="true">
+<ellipse cx="44" cy="136" rx="14" ry="6" fill="#ff9f1c"/><ellipse cx="76" cy="136" rx="14" ry="6" fill="#ff9f1c"/>
+<path d="M28 96q-12 14-8 30q9-4 12-20z" fill="#1c275a"/><path d="M92 96q12 14 8 30q-9-4-12-20z" fill="#1c275a"/>
+<ellipse cx="60" cy="104" rx="36" ry="33" fill="#2a3a7a"/><path d="M88 84a36 33 0 0 1 0 42q-6-21 0-42z" fill="#1f2c63"/><ellipse cx="60" cy="109" rx="24" ry="24" fill="#eef1fb"/><circle cx="60" cy="100" r="4.5" fill="#2ec4b6"/>
+<line x1="84" y1="16" x2="93" y2="1" stroke="#9aa6c8" stroke-width="4"/><circle class="ant" cx="94" cy="-1" r="5" fill="#ff7a59"/>
+<circle cx="60" cy="44" r="38" fill="#2a3a7a"/>${noHat?'<path d="M53 9q-7-10 1-15M60 7q-1-11 7-13M67 9q5-8 12-7" stroke="#2a3a7a" stroke-width="5" fill="none" stroke-linecap="round"/>':''}<path d="M32 22a38 38 0 0 1 28-14" stroke="#4a5ca8" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M30 58q30 26 60 0q-2 22-30 24q-28-2-30-24z" fill="#eef1fb"/><rect x="28" y="22.5" width="64" height="37" rx="18.5" fill="#0d1838"/>${PCE[ex]||PCE.normal}${pBeak(PBO[ex]||0)}
+<circle cx="27" cy="64" r="4.5" fill="#ff8fc2" opacity=".8"/><circle cx="93" cy="64" r="4.5" fill="#ff8fc2" opacity=".8"/>
+${ACCS[acc]||''}<g transform="translate(0 -11)">${HATS[hat]||''}</g></svg>`}
+const ACCS={'acc-none':'','acc-shades':'<path d="M30 30h60v8q-2 14-15 14q-11 0-13-11h-4q-2 11-13 11q-13 0-15-14z" fill="#111"/><path d="M36 34h9" stroke="#fff6" stroke-width="3"/>','acc-scarf':'<path d="M32 76q28 12 56 0v9q-28 12-56 0z" fill="#e63946"/><path d="M74 84l6 22h-10z" fill="#e63946"/>'};
 const pipSVG=pingSVG;
 function leahSVG(cls='ch'){return `<svg class="art ${cls}" viewBox="0 0 120 170" aria-hidden="true">
 <path d="M76 38q24 8 18 48q-8-18-20-24z" fill="#a8441d"/>
@@ -1274,7 +1284,7 @@ PZ.pos=(it,el)=>{newTarget();let done=false;const S2=52;
 let t='';for(let x=0;x<6;x++)for(let y=0;y<4;y++)t+=`<rect x="${x*S2}" y="${y*S2}" width="${S2}" height="${S2}" fill="#ffffff10" stroke="#ffffff55" class="cellb" data-c="${x},${y}"/>`;
 t+=`<svg x="${it.sx*S2+6}" y="${it.sy*S2+6}" width="${S2-12}" height="${S2-12}" viewBox="-30 -30 60 60"><use href="#shell" x="-30" y="-30" width="60" height="60"/></svg><g id="pp"></g>`;
 el.innerHTML=`<div class="pz"><p class="q">${it.q}</p><div class="symfig"><svg viewBox="-4 -4 ${6*S2+8} ${4*S2+8}" role="img" aria-label="Grid">${t}</svg></div></div>`;
-$$('.cellb',el).forEach(c=>c.onclick=()=>{if(done)return;const [x,y]=c.dataset.c.split(',').map(Number);const ok=x===it.tx&&y===it.ty;judge(ok,it);if(RUN&&RUN.scan){done=true;return}if(ok){done=true;$('#pp').innerHTML=`<svg x="${x*S2+2}" y="${y*S2-4}" width="${S2-4}" height="${S2+4}" viewBox="0 -16 120 156">${pingSVG('happy',undefined,'').replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg>`;itemDone(it.ok)}else{c.setAttribute('fill','#ff7a5944');wrong(it,'Not there. Count the squares from the shell: right first, then up.')}})};
+$$('.cellb',el).forEach(c=>c.onclick=()=>{if(done)return;const [x,y]=c.dataset.c.split(',').map(Number);const ok=x===it.tx&&y===it.ty;judge(ok,it);if(RUN&&RUN.scan){done=true;return}if(ok){done=true;$('#pp').innerHTML=`<svg x="${x*S2+2}" y="${y*S2-4}" width="${S2-4}" height="${S2+4}" viewBox="0 -18 124 162">${pingSVG('happy',undefined,'').replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg>`;itemDone(it.ok)}else{c.setAttribute('fill','#ff7a5944');wrong(it,'Not there. Count the squares from the shell: right first, then up.')}})};
 
 /* honeycomb */
 PZ.honey=(it,el)=>{newTarget();const fill=it.vals.map((v,i)=>it.blanks.includes(i)?null:v);let sel=it.blanks[0],v='',errs=0,done=false;
