@@ -123,7 +123,7 @@ main{flex:1;display:flex;flex-direction:column}
 <h1>Field Station Zero</h1>
 <p>Help Ping the robot penguin count crabs, ride out storms, fix a spaceship, and meet things that aren't from around here. Every number matters out here.</p>
 <div class="acts"><button class="btn" id="goStart">Start the adventure</button><button class="btn alt" data-go="hangar">Visit the hangar</button><a class="btn alt" href="../../" style="text-decoration:none;display:inline-flex;align-items:center">← All games</a></div>
-<p class="proto">Prototype build 2: Act 1, Episode 1 (Tide Pools), the calibration scan, and one side quest. Progress saves in this browser.</p>
+<p class="proto">Build 3: the first eight episodes, from the Tide Pools to Europa, plus the Gerald side quest. Progress saves in this browser.</p>
 </div>
 </section>
 
@@ -477,6 +477,66 @@ td.n,th.n{text-align:right}
 .tiles.few{grid-template-columns:repeat(4,minmax(0,1fr));max-width:420px}
 .tiles.few .choice{font-size:24px}
 </style>
+<style>
+.frame .c .cellic,.loose .cellic{display:block;width:70%;height:70%;background:#2ec4b6;border-radius:4px;margin:auto}
+.loose .cellic{width:30px;height:30px}
+.dtab{border-collapse:collapse;background:#fffdf3;color:#1a1d3a;border-radius:12px;overflow:hidden;font-size:17px}
+.dtab th,.dtab td{padding:8px 14px;border-bottom:1px solid #e2dcc8;text-align:left;white-space:nowrap}
+.dtab thead th{background:#ffe8a3}
+.dtab .tal{font-family:Fredoka,sans-serif;font-weight:600;letter-spacing:2px;font-size:20px}
+.dtab .t5{text-decoration:line-through;text-decoration-thickness:2px}
+.grid3 td{text-align:center;font-family:Fredoka,sans-serif;font-size:24px;padding:10px 18px;border:1px solid #e2dcc8}
+.picto{display:grid;gap:8px;background:#fffdf3;color:#1a1d3a;border-radius:12px;padding:12px 14px;min-width:240px}
+.picto>div{display:flex;gap:10px;align-items:center}
+.picto>div>span:first-child{min-width:86px;font-weight:800}
+.pics{display:flex;gap:4px;flex-wrap:wrap}
+.pic svg path,.pic svg use{fill:#e0a400}
+.pic.half{clip-path:inset(0 50% 0 0)}
+.picto svg{width:22px!important;height:22px!important;max-height:none}
+.key{display:flex;align-items:center;gap:4px;margin:4px 0 0;font-size:14px;font-weight:800;color:#6b6585}
+.seqrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seqrow .shp{width:44px;height:44px}
+.qm{font-family:Fredoka,sans-serif;font-size:34px;color:var(--su)}
+.choices.pics .choice{display:grid;place-items:center;padding:6px}
+.choices.pics .shp{width:46px;height:46px}
+.bbuild{display:flex;gap:14px;align-items:flex-end}
+.bcol{display:grid;justify-items:center;gap:4px}
+.btrack{width:46px;height:180px;background:#ffffff14;border-radius:8px;display:flex;align-items:flex-end;overflow:hidden;background-image:repeating-linear-gradient(to top,#ffffff26 0 1px,transparent 1px 18px)}
+.btrack i{display:block;width:100%;background:var(--co);transition:height .2s}
+.bcol b{font-family:Fredoka,sans-serif;font-size:20px}
+.bcol span{font-size:13px;font-weight:800}
+.bpm{display:flex;gap:4px}
+.bpm .btn{min-width:40px;padding:4px 8px}
+.kgw{width:min(320px,100%)}
+.ken{display:grid;gap:0;background:#fffdf3;border-radius:10px;overflow:hidden}
+.kc{position:relative;aspect-ratio:1;min-height:64px;background:#fffdf3;border:1px solid #1a1d3a;color:#1a1d3a;font-family:Fredoka,sans-serif;display:grid;place-items:center;padding:0}
+.kc.sel{background:#ffe8a3}
+.kc small{position:absolute;left:5px;top:3px;font-size:13px;font-weight:700}
+.kc b{font-size:28px}
+.kkeys{display:grid;grid-template-columns:repeat(3,72px);gap:10px;align-content:start}
+.kkeys .btn{grid-column:1/-1}
+.gprog{display:flex;gap:8px}.gprog i{width:40px;height:10px;border-radius:5px;background:#ffffff26}.gprog i.d{background:var(--se)}.gprog i.c{background:var(--su)}
+.grule{margin:0;font-size:20px;font-weight:700}
+.grule b{color:var(--su)}
+.doors{display:flex;gap:16px;flex-wrap:wrap}
+.door{width:120px;height:170px;border:0;border-radius:60px 60px 10px 10px;background:linear-gradient(#9aa6c8,#6d78a3);box-shadow:inset 0 0 0 6px #c5cee8,0 6px 0 #11164a;display:grid;place-items:center;transition:transform .4s}
+.door span{font-family:Fredoka,sans-serif;font-weight:700;font-size:36px;color:#0b1030;background:#fff;border-radius:12px;padding:2px 14px}
+.door.open{transform:scaleX(.15);opacity:.4}
+.door.no{animation:shake .4s}
+.maze{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mnode{font-family:Fredoka,sans-serif;font-weight:700;font-size:26px;border-radius:50%;width:70px;height:70px;display:grid;place-items:center;background:#fff;color:#1a1d3a}
+.mnode.goal{background:var(--su)}
+.mfork{display:grid;gap:8px;padding:8px;border-radius:16px;background:#ffffff10}
+.mfork.now{background:#ffffff26;outline:3px solid var(--su)}
+.mt{min-width:76px;min-height:50px;border:0;border-radius:12px;background:#2a3380;color:#fff;font-family:Fredoka,sans-serif;font-weight:600;font-size:22px}
+.mt.took{background:var(--se);color:#0b1030}
+.mt:disabled{opacity:.55}
+.mfork.past .mt.took{opacity:1}
+.mval{margin:0;font-size:19px;font-weight:700}.mval b{font-family:Fredoka,sans-serif;color:var(--su);font-size:26px}
+.reward.eng{background:#14503f;border-color:var(--ok)}
+.reward.eng svg{width:60px;height:60px}
+@media(max-width:600px){.doors{gap:10px}.door{width:90px;height:140px}.door span{font-size:28px}.kkeys{grid-template-columns:repeat(3,60px)}}
+</style>
 <div id="toast" role="status"><div class="av" id="tAv"></div><div id="tTxt"></div></div>
 <script>
 var _a, _b, _c, _d, _e;
@@ -678,21 +738,7 @@ var _a, _b, _c, _d, _e;
     const vals = [a, b, c, a + b, b + c, a + 2 * b + c];
     let blanks = pick([[0, 5], [1, 3], [2, 4], [3, 5], [0, 4]]);
     return { type: "honey", vals, blanks, s: "gate", q: "Honeycomb puzzle! Each stone is the sum of the two stones under it. Tap an empty stone, type its number, then press Go.", ok: "The hexagon wall is solid!" };
-  }, cyc2 = function(list, n) {
-    const out = [];
-    let pool = [];
-    for (let i = 0; i < n; i++) {
-      if (!pool.length) pool = shuffle(list.slice());
-      out.push(pool.pop()());
-    }
-    return out;
-  }, compose2 = function(id) {
-    const r = S.rung.n, N = NR[r], G = GR[S.rung.g];
-    const warm = () => Object.assign(N.warm(), { warm: true, s: "n" });
-    const geo = () => Object.assign(G.g(), { s: "g" });
-    if (id === "l1") return [warm(), warm(), warm(), ...cyc2(N.a, 5).map(tagN), geo(), geo()];
-    if (id === "l2") return [warm(), warm(), ...cyc2(N.b, 3).map(tagN), gateOrd2(r), ...cyc2(N.b, 1).map(tagN), geo(), geo()];
-    if (id === "boss") return shuffle([...cyc2(N.a, 2), ...cyc2(N.b, 2)].filter((x) => x.type !== "tf" && x.type !== "bub").map(tagN).concat([geo(), geo()])).concat([tagN(N.scan())]);
+  }, composeSQ2 = function(id) {
     if (id === "sq1") return [rulerItem2("gerald", R(5, 9), 0), rulerItem2("shell", R(3, 11), 0), rulerItem2("kelp", R(4, 9), R(1, 3)), { type: "ord", s: "m", items: shuffle([...Array(12)].map((_, i) => i + 3)).slice(0, 4).map((v) => ({ l: "".concat(v, " cm"), v, shell: true })), q: "Gerald collects shells for his tank. Line them up from <b>shortest</b> to <b>longest</b>.", ok: "Shortest to longest. Gerald approves (he pinched the air happily)." }, (() => {
       const g = R(5, 9), d = R(1, 3);
       return pad("Gerald is <b>".concat(g, "</b> cm across now. After his next molt he'll grow about <b>").concat(d, "</b> cm. How wide will he be?"), g + d, { s: "m", ok: "About ".concat(g + d, " cm. The tank needs room to grow!") });
@@ -702,6 +748,357 @@ var _a, _b, _c, _d, _e;
       const w = R(3, 8), h = R(2, 6);
       return [pad("The tank's base is <b>".concat(w, "</b> dm long and <b>").concat(h, "</b> dm wide. How long is the seal that goes all the way around the edge?"), 2 * w + 2 * h, { fig: FIG.labRect(w, h, w + " dm", h + " dm"), hint: "Add all four sides.", ok: "".concat(2 * w + 2 * h, " dm of seal."), s: "g" }), g >= 8 ? pad("How many square decimeters of sand cover the tank floor? It is <b>".concat(w, "</b> by <b>").concat(h, "</b>."), w * h, { fig: FIG.labRect(w, h, w + " dm", h + " dm", true), hint: "".concat(h, " rows of ").concat(w, "."), ok: "".concat(w, " \xD7 ").concat(h, " = ").concat(w * h, " square decimeters of sand."), s: "g" }) : pad("How many sand tiles cover the tank floor?", w * h, { fig: FIG.labRect(w, h, "", "", true), hint: "Count one row, then count the rows.", ok: "".concat(w * h, " tiles of sand."), s: "g" }), honeyItem2(), honeyItem2(), rulerItem2("stone", R(3, 8), R(1, 2))];
     }
+  }, clockItem2 = function(step) {
+    const h = R(1, 12), m = step === 30 ? pick([0, 30]) : step === 5 ? R(0, 11) * 5 : R(0, 59);
+    const ans = fmtT(h, m);
+    const alt = /* @__PURE__ */ new Set([ans]);
+    [fmtT(h === 12 ? 1 : h + 1, m), fmtT(h, (m + 30) % 60), fmtT(h, (m + 5) % 60), fmtT(h === 1 ? 12 : h - 1, m), fmtT(m / 5 || 12, h * 5 % 60)].forEach((x) => {
+      if (alt.size < 3) alt.add(x);
+    });
+    return choice("The greenhouse timer clock shows this time. What time is it?", ans, shuffle([...alt]), { fig: FIG.clock(h, m), hint: "The short hand shows the hour. The long hand shows the minutes: each number is 5 minutes.", ok: "It's ".concat(ans, "."), s: "m" });
+  }, coinItem2 = function(maxC) {
+    let list = [], t = 0;
+    const ks = ["q", "d", "n", "p"], V = { q: 25, d: 10, n: 5, p: 1 };
+    const n = R(3, 6);
+    for (let i = 0; i < n; i++) {
+      const k = pick(ks);
+      if (t + V[k] <= maxC) {
+        list.push(k);
+        t += V[k];
+      }
+    }
+    if (!list.length) {
+      list = ["d", "p"];
+      t = 11;
+    }
+    list.sort((a, b) => V[b] - V[a]);
+    return pad("Juno pays for seeds with these coins. How many cents is that?", t, { fig: FIG.coins(list), hint: "Count the biggest coins first: quarters, then dimes, nickels, pennies.", ok: "".concat(t, " cents. Seeds bought!"), s: "m" });
+  }, billItem2 = function() {
+    const b = R(1, 3), list = [...Array(b)].map(() => "b");
+    let c = 0;
+    const ks = ["q", "q", "d", "n", "p"], V = { q: 25, d: 10, n: 5, p: 1 };
+    for (let i = 0; i < R(2, 4); i++) {
+      const k = pick(ks);
+      list.push(k);
+      c += V[k];
+    }
+    const tot = b * 100 + c;
+    const ans = cents(tot);
+    return choice("How much money is in the supply depot till?", ans, shuffle([ans, cents(tot + 10), cents(tot - 5 > 100 ? tot - 5 : tot + 25)].filter((x, i, a) => a.indexOf(x) === i)), { fig: FIG.coins(list), hint: "Count the dollar bills first, then add the coins.", ok: "".concat(ans, '. Rex tried to round it to "about two bucks."'), s: "m" });
+  }, unitItem2 = function() {
+    const [o, a, w] = pick(UNITQ);
+    return choice("About how big is ".concat(o, "?"), a, shuffle([a, ...w]), { hint: "Small things: mm or cm. Rooms and hoses: m. Long trips: km. A drink is mL, a bucket is L.", ok: "About ".concat(a, ". Good estimating!"), s: "m" });
+  }, elapsedItem2 = function(hard) {
+    const h = R(1, 10), m1 = R(1, 10) * 5, d = hard ? R(25, 80) : R(10, 40);
+    let m2 = m1 + d, h2 = h + Math.floor(m2 / 60);
+    m2 %= 60;
+    return pad("It's <b>".concat(fmtT(h, m1), "</b>. The ").concat(pick(["launch window", "sprinkler", "weather balloon"]), " starts at <b>").concat(fmtT(h2, m2), "</b>. How many minutes until then?"), d, { hint: "Jump to the next hour first, then add the rest.", ok: "".concat(d, " minutes. Ping set a reminder."), s: "m" });
+  }, beakerItem2 = function() {
+    const max = pick([500, 1e3]), step = max === 500 ? 50 : 100, v = R(1, max / step - 1) * step;
+    return pad("How much coolant is in the beaker, in milliliters?", v, { fig: FIG.beaker(v, max, step, "mL"), hint: "Each small line is ".concat(step, " mL. Find the top of the liquid."), ok: "".concat(v, " mL. Exactly right."), s: "m" });
+  }, dialItem2 = function() {
+    const max = pick([100, 200, 500]), step = max / 10, v = R(1, 9) * step;
+    return pad("The scale shows the mass of a rock sample. How many grams?", v, { fig: FIG.dial(v, max, step, "grams"), hint: "Each line is ".concat(step, " grams."), ok: "".concat(v, " grams. Into the sample bag it goes."), s: "m" });
+  }, thermoItem2 = function(neg) {
+    const step = pick([2, 5]), lo = neg ? -30 : 0, hi = lo + step * 12, v = lo + R(1, 11) * step;
+    const o = { fig: FIG.thermo(v, lo, hi, step), hint: "Each line is ".concat(step, " degrees.").concat(neg ? " Below 0 the numbers are negative." : ""), ok: "".concat(v, "\xB0C."), s: "m" };
+    if (neg) {
+      const op = [.../* @__PURE__ */ new Set([v, -v === v ? v + step : -v, v + step, v - step])].slice(0, 3);
+      if (!op.includes(v)) op[0] = v;
+      return choice("What temperature does the thermometer show?", "".concat(v, "\xB0C"), shuffle(op.map((x) => "".concat(x, "\xB0C"))), o);
+    }
+    return pad("What temperature does the thermometer show, in \xB0C?", v, o);
+  }, calItem2 = function() {
+    const off = R(0, 6), a = R(1, 12), d = R(4, 16);
+    return pad("Seeds were planted on the <b>".concat(a, "</b>th (teal). They sprout on the <b>").concat(a + d, "</b>th (orange). How many days did that take?"), d, { fig: FIG.cal(off, 30, a, a + d, "Planting calendar"), hint: "Count the jumps from one date to the other.", ok: "".concat(d, " days."), s: "m" });
+  }, convItem2 = function() {
+    const k = pick([["m", "cm", 100], ["kg", "g", 1e3], ["hours", "minutes", 60], ["minutes", "seconds", 60], ["L", "mL", 1e3], ["feet", "inches", 12]]), n = R(2, 9);
+    return pad("".concat(n, " ").concat(k[0], " = how many ").concat(k[1], "?"), n * k[2], { hint: "1 ".concat(k[0].replace(/s$/, ""), " is ").concat(k[2], " ").concat(k[1], "."), ok: "".concat(n, " \xD7 ").concat(k[2], " = ").concat(n * k[2], " ").concat(k[1], "."), s: "m" });
+  }, cmpItem2 = function() {
+    if (Math.random() < 0.5) {
+      const a2 = R(3, 10);
+      let b2 = R(3, 10);
+      while (b2 === a2) b2 = R(3, 10);
+      return choice("Which kelp strand is longer?", "Kelp " + (a2 > b2 ? "A" : "B"), ["Kelp A", "Kelp B"], { fig: FIG.cmp(a2, b2, "len"), hint: "Both start at the same place. Which one reaches further?", ok: "That one sticks out further, so it is longer.", s: "m" });
+    }
+    const a = R(3, 7);
+    let b = R(3, 7);
+    while (b === a) b = R(3, 7);
+    return choice("Which bucket holds more water?", "Bucket " + (a > b ? "A" : "B"), ["Bucket A", "Bucket B"], { fig: FIG.cmp(a, b, "cap"), ok: "The bigger bucket holds more.", s: "m" });
+  }, dItems2 = function(n, lo, hi, step) {
+    const used = /* @__PURE__ */ new Set();
+    return pickL(n, CRE).map((l) => {
+      let v;
+      do {
+        v = R(lo / step, hi / step) * step;
+      } while (used.has(v));
+      used.add(v);
+      return { l, v };
+    });
+  }, tallyItem2 = function() {
+    const it = dItems2(3, 3, 17, 1);
+    const t = pick(it);
+    return Math.random() < 0.5 ? pad("Bruce tallied the creatures. How many <b>".concat(t.l.toLowerCase(), "</b> did he count?"), t.v, { fig: FIG.tally(it), hint: "Each bundle of 5 lines counts as 5. Count by 5s, then add the rest.", ok: "".concat(t.v, " ").concat(t.l.toLowerCase(), "."), s: "d" }) : choice("Which creature did Bruce count the most of?", most(it).l, it.map((x) => x.l), { fig: FIG.tally(it), ok: "".concat(most(it).l, ", with ").concat(most(it).v, "."), s: "d" });
+  }, pictoItem2 = function(per) {
+    const it = dItems2(3, per, per * 7, per);
+    const t = pick(it);
+    return pad("How many sunny days did the <b>".concat(t.l, "</b> survey team log?").replace("the <b>", "the <b>"), t.v, { fig: FIG.picto(it, per, ICS), hint: per > 1 ? "Check the key: each picture is ".concat(per, ".") : "Count the pictures in that row.", ok: "".concat(t.v, ". The key is the secret."), s: "d" });
+  }, barRead2 = function() {
+    const max = pick([10, 20]), step = max / 5;
+    const it = dItems2(4, step, max, step);
+    const [a, b] = pickL(2, it).sort((x, y) => y.v - x.v);
+    return pad("The bar graph shows creatures counted. How many more <b>".concat(a.l.toLowerCase(), "</b> than <b>").concat(b.l.toLowerCase(), "</b>?"), a.v - b.v, { fig: FIG.bars(it, max, step, "count"), hint: "Read each bar across to the numbers, then subtract.", ok: "".concat(a.v, " \u2212 ").concat(b.v, " = ").concat(a.v - b.v, "."), s: "d" });
+  }, barBuild2 = function() {
+    const max = 10;
+    const it = dItems2(3, 1, max, 1);
+    return { type: "bars", items: it, max, s: "d", q: "Juno wrote the survey in a table. Build the bar graph to match it, then press Check.", ok: "Your graph matches the data exactly!" };
+  }, lplotItem2 = function() {
+    const lo = 2, hi = 7;
+    const vals = [];
+    for (let i = 0; i < R(8, 11); i++) vals.push(R(lo, hi));
+    const c = {};
+    vals.forEach((v) => c[v] = (c[v] || 0) + 1);
+    const mx = Math.max(...Object.values(c));
+    const top = Object.keys(c).filter((k) => c[k] === mx);
+    if (top.length > 1 || Math.random() < 0.5) {
+      const v = pick(Object.keys(c));
+      return pad("Each \xD7 is a crystal sample. How many samples were <b>".concat(v, "</b> cm long?"), c[v], { fig: FIG.lplot(vals, lo, hi), ok: "".concat(c[v], " samples."), s: "d" });
+    }
+    return pad("Which length came up most often, in cm?", +top[0], { fig: FIG.lplot(vals, lo, hi), hint: "Find the tallest stack of \xD7s.", ok: "".concat(top[0], " cm, the tallest stack."), s: "d" });
+  }, lgraphItem2 = function() {
+    const hrs = ["8am", "10am", "12pm", "2pm", "4pm"];
+    let v = R(2, 6) * 2;
+    const pts = hrs.map((l) => {
+      const p = { l, v };
+      v = Math.max(0, Math.min(40, v + R(-1, 4) * 2));
+      return p;
+    });
+    const i = R(0, 3), j = R(i + 1, 4);
+    const d = pts[j].v - pts[i].v;
+    if (d < 0) return lgraphItem2();
+    return pad("The line graph shows the temperature in \xB0C. How much warmer was it at <b>".concat(pts[j].l, "</b> than at <b>").concat(pts[i].l, "</b>?"), d, { fig: FIG.lgraph(pts, 40, 10, "\xB0C"), hint: "Read both points, then subtract.", ok: "".concat(pts[j].v, " \u2212 ").concat(pts[i].v, " = ").concat(d, " degrees."), s: "d" });
+  }, statItem2 = function() {
+    const n = pick([3, 4, 5]);
+    let vals;
+    do {
+      vals = [...Array(n)].map(() => R(2, 20));
+    } while (vals.reduce((a, b) => a + b) % n !== 0);
+    const kind = pick(["range", "mean"]);
+    const ans = kind === "range" ? Math.max(...vals) - Math.min(...vals) : vals.reduce((a, b) => a + b) / n;
+    return pad("Rain in millimeters on ".concat(n, " days: <b>").concat(vals.join(", "), "</b>. What is the <b>").concat(kind === "range" ? "range" : "mean (average)", "</b>?"), ans, { hint: kind === "range" ? "Biggest minus smallest." : "Add them all, then divide by how many days.", ok: "The ".concat(kind, " is ").concat(ans, "."), s: "d" });
+  }, seqItem2 = function() {
+    const kinds = pickL(3, ["circle", "square", "tri", "star", "hex"]);
+    const unit = pick([[0, 1], [0, 1, 1], [0, 1, 2], [0, 0, 1]]);
+    const seq = [];
+    for (let i = 0; i < 7; i++) seq.push(unit[i % unit.length]);
+    const ans = unit[7 % unit.length];
+    const o = [0, 1, 2].filter((k) => k < kinds.length);
+    return { type: "choice", s: "p", q: "Shell pattern! Which shape comes next?", ans: String(ans), opts: shuffle(o.map(String)), optFig: (k) => SHP(kinds[k], COL[k]), fig: '<div class="seqrow">'.concat(seq.map((k) => SHP(kinds[k], COL[k])).join(""), '<b class="qm">?</b></div>'), hint: "Find the part that repeats.", ok: "That keeps the pattern going." };
+  }, rotItem2 = function() {
+    const st = pick([45, 90]);
+    const a0 = R(0, 3) * 90;
+    const seq = [0, 1, 2, 3].map((i) => a0 + i * st);
+    const ans = a0 + 4 * st;
+    const o = shuffle([ans, ans + st, ans - st].map((x) => (x % 360 + 360) % 360));
+    return { type: "choice", s: "p", q: "The wind vane turns the same amount each time. Where does it point next?", ans: String((ans % 360 + 360) % 360), opts: o.map(String), optFig: (k) => SHP("arrow", "#ffd23f", +k), fig: '<div class="seqrow">'.concat(seq.map((a) => SHP("arrow", "#ffd23f", a)).join(""), '<b class="qm">?</b></div>'), hint: "How far does it turn each step?", ok: "Same turn every time." };
+  }, growItem2 = function() {
+    const a = R(1, 4), d = R(1, 3);
+    const st = [a, a + d, a + 2 * d];
+    return pad("The kelp grows the same amount each day. How many squares on Day 4?", a + 3 * d, { fig: FIG.grow(st), hint: "It grows ".concat(d, " each day."), ok: "".concat(a + 3 * d, " squares."), s: "p" });
+  }, skipSeq2 = function() {
+    const s = pick([2, 3, 5, 10]), a = s * R(1, 5);
+    return pad("What comes next? <b>".concat(a, ", ").concat(a + s, ", ").concat(a + 2 * s, ", ").concat(a + 3 * s, ", ?</b>"), a + 4 * s, { hint: "It goes up by ".concat(s, "."), ok: "Up by ".concat(s, " each time."), s: "p" });
+  }, oddEven2 = function() {
+    const n = R(11, 99);
+    return choice("Is <b>".concat(n, "</b> odd or even?"), n % 2 ? "odd" : "even", ["odd", "even"], { hint: "Look at the ones digit: 0, 2, 4, 6, 8 are even.", ok: "".concat(n, " is ").concat(n % 2 ? "odd" : "even", "."), s: "p" });
+  }, ruleItem2 = function(two) {
+    let f, desc;
+    if (two) {
+      const m = R(2, 3), c = R(1, 4);
+      f = (x) => m * x + c;
+      desc = "\xD7 ".concat(m, ", then + ").concat(c);
+    } else {
+      const c = R(2, 9), sub = Math.random() < 0.4;
+      f = (x) => sub ? x - c : x + c;
+      desc = sub ? "\u2212 ".concat(c) : "+ ".concat(c);
+    }
+    const ins = shuffle([...Array(8)].map((_, i) => i + (two ? 1 : 10))).slice(0, 4);
+    const ask = ins[3];
+    return pad("Ping's sensor converter changes every number with the same rule. What comes out when <b>".concat(ask, "</b> goes in?"), f(ask), { fig: FIG.table(["In", "Out"], ins.slice(0, 3).map((x) => [x, f(x)]).concat([[ask, "?"]])), hint: "Compare each In with its Out. What happened?", ok: "The rule is ".concat(desc, "."), s: "p" });
+  }, timesPat2 = function() {
+    const f = pick([5, 9, 10, 4]), k = R(3, 9);
+    return pad("Signal beeps come in ".concat(f, "s: <b>").concat(f * (k - 2), ", ").concat(f * (k - 1), ", ").concat(f * k, ", ?</b>"), f * (k + 1), { hint: "Add ".concat(f, "."), ok: "".concat(f * (k + 1), ". The ").concat(f, " times table."), s: "p" });
+  }, gridItem2 = function() {
+    const a = R(1, 9), r = R(2, 5), c = R(1, 4);
+    const g = [0, 1, 2].map((i) => [0, 1, 2].map((j) => a + i * r + j * c));
+    const mi = R(0, 2), mj = R(0, 2);
+    return pad("Each row goes up by the same amount, and so does each column. What number is missing?", g[mi][mj], { fig: '<table class="dtab grid3">'.concat(g.map((row, i) => "<tr>".concat(row.map((v, j) => "<td>".concat(i === mi && j === mj ? "?" : v, "</td>")).join(""), "</tr>")).join(""), "</table>"), hint: "Check how much the row changes, then the column.", ok: "Two rules at once. Nice!", s: "p" });
+  }, fibItem2 = function() {
+    let a = R(1, 3), b = R(1, 4);
+    const s = [a, b];
+    for (let i = 0; i < 5; i++) s.push(s[s.length - 1] + s[s.length - 2]);
+    return pad("Each number is the sum of the two before it. What comes next? <b>".concat(s.slice(0, 6).join(", "), ", ?</b>"), s[6], { hint: "Add the last two numbers.", ok: "Sunflowers and pinecones grow in patterns like this!", s: "p" });
+  }, dblItem2 = function() {
+    const a = R(1, 5), half = Math.random() < 0.4;
+    const s = half ? [a * 32, a * 16, a * 8, a * 4] : [a, a * 2, a * 4, a * 8];
+    return pad("".concat(half ? "The engine cools by half each minute" : "Bacteria double every hour", ": <b>").concat(s.join(", "), ", ?</b>"), half ? a * 2 : a * 16, { hint: half ? "Halve the last one." : "Double the last one.", ok: half ? "Halving!" : "Doubling grows fast!", s: "p" });
+  }, latin2 = function(n) {
+    let g = [...Array(n)].map((_, i) => [...Array(n)].map((_2, j) => (i + j) % n + 1));
+    g = shuffle(g);
+    const cp = shuffle([...Array(n)].map((_, i) => i));
+    g = g.map((r) => cp.map((j) => r[j]));
+    const sym = shuffle([...Array(n)].map((_, i) => i + 1));
+    return g.map((r) => r.map((v) => sym[v - 1]));
+  }, kenItem2 = function() {
+    const r = S.rung.n, n = r >= 7 ? 4 : 3, ops = r <= 3 ? ["+"] : r <= 6 ? ["+", "\u2212"] : ["+", "\u2212", "\xD7"];
+    const sol = latin2(n);
+    const id = [...Array(n)].map(() => Array(n).fill(-1));
+    const cages = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      if (id[i][j] >= 0) continue;
+      const cells = [[i, j]];
+      id[i][j] = cages.length;
+      const opts3 = [[i, j + 1], [i + 1, j]].filter(([a, b]) => a < n && b < n && id[a][b] < 0);
+      if (opts3.length && Math.random() < 0.8) {
+        const [a, b] = pick(opts3);
+        cells.push([a, b]);
+        id[a][b] = cages.length;
+      }
+      const vals = cells.map(([a, b]) => sol[a][b]);
+      let op = "", t = vals[0];
+      if (cells.length === 2) {
+        op = pick(ops);
+        t = op === "+" ? vals[0] + vals[1] : op === "\u2212" ? Math.abs(vals[0] - vals[1]) : vals[0] * vals[1];
+      }
+      cages.push({ cells, op, t });
+    }
+    return { type: "ken", n, cages, cid: id, sol, s: "gate", q: "Puzzle gate! Fill the grid with 1 to ".concat(n, ". No number repeats in a row or column, and each outlined group must make its target."), ok: "The control panel lights up green. Gate open!" };
+  }, gatesItem2 = function() {
+    const r = S.rung.n;
+    const set = GATE_RULES.find((g) => g[0](r))[1];
+    const rounds = [];
+    for (let k = 0; k < 3; k++) {
+      const [name, f, g] = pick(set);
+      let good;
+      do {
+        good = g();
+      } while (!f(good));
+      const bad = /* @__PURE__ */ new Set();
+      while (bad.size < 2) {
+        const v = g();
+        if (!f(v)) bad.add(v);
+      }
+      rounds.push({ rule: name, doors: shuffle([good, ...bad]), good });
+    }
+    return { type: "gates", rounds, s: "gate", q: "Puzzle gate! Each airlock door only opens for a number that fits the rule. Pick the right door three times.", ok: "All three airlocks open. Welcome to the dome!" };
+  }, mazeItem2 = function() {
+    const r = S.rung.n;
+    const OPS = r <= 3 ? ["+1", "+2", "+3", "+4", "\u22121", "\u22122"] : r <= 6 ? ["+10", "+5", "+20", "\u221210", "\u22125", "+2"] : r <= 11 ? ["\xD72", "\xD73", "+5", "\u22124", "+6", "\xD74"] : ["\xD72", "\xF72", "+7", "\xD73", "\u22126", "\xF73"];
+    const ap = (v, o) => {
+      const n = +o.slice(1);
+      return o[0] === "+" ? v + n : o[0] === "\u2212" ? v - n : o[0] === "\xD7" ? v * n : v / n;
+    };
+    for (let tries = 0; tries < 200; tries++) {
+      const start3 = r <= 3 ? R(1, 5) : r <= 6 ? R(10, 40) : R(2, 12);
+      const J = [0, 1, 2].map(() => pickL(2, OPS));
+      const res = [];
+      for (let m = 0; m < 8; m++) {
+        let v = start3, ok = true;
+        for (let k = 0; k < 3; k++) {
+          v = ap(v, J[k][m >> k & 1]);
+          if (v < 0 || !Number.isInteger(v)) ok = false;
+        }
+        res.push(ok ? v : null);
+      }
+      const valid = res.map((v, i) => [v, i]).filter((x) => x[0] !== null);
+      if (!valid.length) continue;
+      const [tgt] = pick(valid);
+      if (res.filter((v) => v === tgt).length !== 1) continue;
+      return { type: "maze", start: start3, J, target: tgt, s: "gate", q: "Puzzle gate! Start at <b>".concat(start3, "</b>. At each fork, pick a tunnel. Each tunnel changes your number. Reach exactly <b>").concat(tgt, "</b> to get out."), ok: "You found the only way through!" };
+    }
+    return gatesItem2();
+  }, epOpen2 = function(ep) {
+    if (S.set.unlockAll) return true;
+    const i = EPS.indexOf(ep);
+    if (i === 0) return true;
+    const prev = EPS[i - 1];
+    if (!S.done[LIDS(prev)[2]]) return false;
+    return (S.eng || 0) >= (ep.needEng || 0);
+  }, cyc2 = function(list, n) {
+    const out = [];
+    let pool = [];
+    for (let i = 0; i < n; i++) {
+      if (!pool.length) pool = shuffle(list.slice());
+      out.push(pool.pop()());
+    }
+    return out;
+  }, compose2 = function(id) {
+    const L = LESSONS[id];
+    if (id === "sq1" || id === "sq2") return composeSQ2(id);
+    const ep = EP(L.ep), s = ep.strand, M = LAD[s][S.rung[s]], N = NR[S.rung.n];
+    const warm = () => Object.assign(N.warm(), { warm: true, s: "n" });
+    const geo = () => Object.assign(GR[S.rung.g].g(), { s: "g" });
+    const gate = () => GATES[ep.gate]();
+    const main = (k, n) => cyc2(k === 0 ? M.a : M.b, n).map(tagS(s));
+    if (L.k === 0) return [warm(), warm(), warm(), ...main(0, 5), geo(), ...s === "g" ? cyc2(N.a, 1).map(tagS("n")) : [geo()]];
+    if (L.k === 1) return [warm(), warm(), ...main(1, 3), gate(), ...main(1, 1), geo(), ...s === "g" ? cyc2(N.b, 1).map(tagS("n")) : [geo()]];
+    const extra = [];
+    ["n", "g", "m", "d", "p"].forEach((x) => {
+      if (x !== s && placed(x)) extra.push(...cyc2(LAD[x][S.rung[x]].a, 1).map(tagS(x)));
+    });
+    return shuffle([...main(0, 2), ...main(1, 1), ...extra.slice(0, 4)].filter((x) => x.type !== "tf" && x.type !== "bub")).concat([gate()]);
+  }, nTeach2 = function(band, k, T) {
+    const L = {
+      A1: [{ who: "leah", board: { k: "tf", a: 8, b: 5, m: 2, eq: "8 + 5 = 10 + 3 = 13", ic: "cell" }, t: "Quick refresher before we count ".concat(T, ": make a ten. Fill the ten first, then add what's left.") }, { who: "juno", t: "8 needs 2 more to make 10. Then 3 more is 13!" }],
+      A2: [{ who: "leah", board: { k: "dbl", n: 6, x: 1, eq: "6 + 7 = 6 + 6 + 1" }, t: "Doubles and near doubles make counting ".concat(T, " fast. 6 + 7 is 6 + 6, plus 1.") }, { who: "ping", ex: { ping: "happy" }, board: null, t: "Double it, then nudge it. Snow problem." }],
+      B1: [{ who: "leah", board: { k: "tens", t: 3, o: 6, eq: "3 tens and 6 ones = 36" }, t: "Bundle the ".concat(T, " in tens. Each bundle is 10, each extra is 1.") }, { who: "juno", board: null, t: "The place of a digit tells how much it is worth!" }],
+      B2: [{ who: "leah", board: { k: "jumps", lo: 40, hi: 80, pts: [45, 55, 65, 68], eq: "45 + 23 = 45 + 10 + 10 + 3" }, t: "Jump by tens first, then hop the ones." }, { who: "ping", ex: { ping: "happy" }, board: null, t: "Big jumps, little hops." }],
+      C1: [{ who: "leah", board: { k: "arr", r: 4, c: 6, eq: "4 rows of 6 = 4 \xD7 6 = 24" }, t: "Pack the ".concat(T, " in equal rows. Rows times columns tells how many.") }, { who: "juno", board: null, t: "Count by sixes: 6, 12, 18, 24!" }],
+      C2: [{ who: "leah", board: { k: "arr", r: 6, c: 4, eq: "6 \xD7 4 = 4 \xD7 6 = 24" }, t: "Turn an array around and the total stays the same. Know one fact, get its twin free." }, { who: "ping", ex: { ping: "proud" }, board: null, t: "Two for one!" }],
+      D1: [{ who: "leah", board: { k: "share", n: 20, g: 4, s: 1, eq: "20 \xF7 4 = 5" }, t: "Share the ".concat(T, " into equal groups. Ask: 4 times what makes 20?") }, { who: "juno", board: null, t: "Division is multiplication backwards!" }],
+      D2: [{ who: "leah", board: { k: "fam", a: 4, b: 7 }, t: "Fact families: one multiplication fact gives you two division facts too." }, { who: "ping", ex: { ping: "happy" }, board: null, t: "Same three numbers, four facts." }]
+    }[band + k];
+    L[0].cast = ["ping", "leah", "juno"];
+    return L;
+  }, stars2 = function(n, seed, w, h) {
+    let s = "", k = seed;
+    const r = () => (k = k * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) s += '<circle cx="'.concat((r() * w).toFixed(0), '" cy="').concat((r() * h).toFixed(0), '" r="').concat((r() * 1.6 + 0.4).toFixed(1), '" fill="#fff" opacity="').concat((r() * 0.6 + 0.3).toFixed(2), '"/>');
+    return s;
+  }, sceneBG2 = function(key) {
+    const id = "bg" + ++BGN;
+    const V = (inner) => '<svg class="bg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'.concat(inner, "</svg>");
+    const sky = (a, b) => '<defs><linearGradient id="'.concat(id, '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="').concat(a, '"/><stop offset="1" stop-color="').concat(b, '"/></linearGradient></defs><rect width="1000" height="560" fill="url(#').concat(id, ')"/>');
+    if (key === "pool") return poolBG2(false);
+    if (key === "poolStorm") return poolBG2(true);
+    if (key === "green") {
+      let rows = "";
+      for (let i = 0; i < 9; i++) {
+        const x = 150 + i * 85;
+        rows += '<path d="M'.concat(x, ' 430q-4-40 0-70" stroke="#2f8f4a" stroke-width="5" fill="none"/><ellipse cx="').concat(x - 12, '" cy="').concat(390, '" rx="16" ry="9" fill="#3fae6a" transform="rotate(-25 ').concat(x - 12, ' 390)"/><ellipse cx="').concat(x + 12, '" cy="').concat(375, '" rx="16" ry="9" fill="#3fae6a" transform="rotate(25 ').concat(x + 12, ' 375)"/>').concat(i % 3 === 0 ? '<circle cx="'.concat(x, '" cy="').concat(355, '" r="9" fill="#ff5a5a"/>') : "", '<path d="M').concat(x - 22, ' 430h44l-6 30h-32z" fill="#c96a3b"/>');
+      }
+      return V(sky("#bfe6ff", "#eaf7ff") + '<path d="M60 470V200q440-170 880 0v270z" fill="#dff3ff" opacity=".55"/><path d="M60 470V200q440-170 880 0v270" fill="none" stroke="#fff" stroke-width="10"/>'.concat([200, 340, 500, 660, 800].map((x) => '<line x1="'.concat(x, '" y1="').concat(x < 500 ? 250 - (500 - x) * 0.05 : 250 - (x - 500) * 0.05, '" x2="').concat(x, '" y2="470" stroke="#fff" stroke-width="5" opacity=".8"/>')).join(""), '<path d="M60 300q440-120 880 0" stroke="#fff" stroke-width="5" fill="none" opacity=".8"/><rect x="0" y="460" width="1000" height="100" fill="#8a5a3b"/><rect x="0" y="460" width="1000" height="14" fill="#6e4429"/><rect x="120" y="428" width="760" height="10" fill="#b7835a"/>').concat(rows, '<g transform="translate(880 470)"><path d="M0 0h50l-6-40h-38z" fill="#7cc4ff"/><path d="M48-30q30-10 34 10" stroke="#7cc4ff" stroke-width="7" fill="none"/></g>'));
+    }
+    if (key === "weather") return V(sky("#7fb7ef", "#d8ecff") + '<g fill="#fff" opacity=".9"><ellipse cx="180" cy="110" rx="90" ry="28"/><ellipse cx="230" cy="92" rx="60" ry="28"/><ellipse cx="640" cy="80" rx="110" ry="30"/><ellipse cx="700" cy="62" rx="60" ry="26"/></g><g fill="#8fa5c4" opacity=".8"><ellipse cx="880" cy="150" rx="120" ry="34"/><ellipse cx="930" cy="128" rx="70" ry="30"/></g><path d="M0 420Q250 330 520 380T1000 360V560H0Z" fill="#5fae5a"/><path d="M0 470Q300 420 600 455T1000 440V560H0Z" fill="#4a9447"/><rect x="560" y="250" width="170" height="130" fill="#eef1fb"/><rect x="560" y="250" width="170" height="16" fill="#c5cee8"/><rect x="600" y="300" width="30" height="40" fill="#7cc4ff"/><rect x="660" y="300" width="30" height="40" fill="#7cc4ff"/><circle cx="645" cy="232" r="46" fill="#fff"/><path d="M599 232h92" stroke="#c5cee8" stroke-width="3"/><line x1="800" y1="390" x2="800" y2="230" stroke="#9aa6c8" stroke-width="6"/><path d="M800 236l70 10-70 14z" fill="#ff7a59"/><path d="M820 239v18M840 242v13" stroke="#fff" stroke-width="5"/><line x1="440" y1="400" x2="440" y2="300" stroke="#9aa6c8" stroke-width="5"/><g fill="#2a3358"><circle cx="415" cy="300" r="9"/><circle cx="465" cy="300" r="9"/><circle cx="440" cy="280" r="9"/></g><path d="M415 300h50M440 280v20" stroke="#2a3358" stroke-width="4"/><rect x="300" y="350" width="26" height="54" rx="4" fill="#dff3ff" stroke="#9aa6c8" stroke-width="3"/><rect x="303" y="380" width="20" height="21" fill="#2ec4b6"/>');
+    if (key === "launch") return V(sky("#ff9f6b", "#ffe0b8") + '<circle cx="180" cy="160" r="60" fill="#fff3c4" opacity=".9"/><rect y="440" width="1000" height="120" fill="#8a8fa8"/><rect y="440" width="1000" height="10" fill="#6d7290"/><g stroke="#ff7a59" stroke-width="6" fill="none"><path d="M560 440V110h60v330"/>'.concat([0, 1, 2, 3, 4, 5, 6].map((i) => '<path d="M560 '.concat(150 + i * 44, "l60 44M620 ").concat(150 + i * 44, 'l-60 44"/>')).join(""), '</g><path d="M620 170h40M620 260h40" stroke="#ff7a59" stroke-width="6"/><path d="M700 440V180q0-80 40-110q40 30 40 110v260z" fill="#eef1fb"/><path d="M700 200h80v30h-80z" fill="#2a3a7a"/><circle cx="740" cy="150" r="16" fill="#0d1838" stroke="#c5cee8" stroke-width="5"/><path d="M700 380l-30 60h30zM780 380l30 60h-30z" fill="#ff7a59"/><circle cx="300" cy="400" r="40" fill="#eef1fb"/><circle cx="390" cy="410" r="30" fill="#eef1fb"/><rect x="270" y="430" width="160" height="12" fill="#c5cee8"/>'));
+    if (key === "moon") return V('<rect width="1000" height="560" fill="#070b24"/>'.concat(stars2(120, 7, 1e3, 380), '<circle cx="820" cy="110" r="52" fill="#4aa8ff"/><path d="M790 90q20-20 40 0t30 20q-20 20-50 10q-20-10-20-30z" fill="#3fae6a"/><path d="M0 380Q300 340 600 370T1000 350V560H0Z" fill="#9aa1b5"/><path d="M0 450Q400 420 700 445T1000 430V560H0Z" fill="#7f86a0"/>').concat([[150, 470, 60, 14], [420, 420, 40, 9], [760, 480, 70, 15], [880, 400, 34, 8]].map(([x, y, rx, ry]) => '<ellipse cx="'.concat(x, '" cy="').concat(y, '" rx="').concat(rx, '" ry="').concat(ry, '" fill="#6b728c"/><ellipse cx="').concat(x, '" cy="').concat(y - 3, '" rx="').concat(rx * 0.8, '" ry="').concat(ry * 0.6, '" fill="#5c627a"/>')).join(""), '<path d="M520 380a90 90 0 0 1 180 0z" fill="#eef1fb" opacity=".9"/><path d="M550 380a60 60 0 0 1 120 0M580 380v-66M610 380v-88M640 380v-66" stroke="#9aa6c8" stroke-width="3" fill="none"/><path d="M730 380a50 50 0 0 1 100 0z" fill="#eef1fb" opacity=".9"/>'));
+    if (key === "belt" || key === "flare") {
+      let view = "";
+      if (key === "belt") {
+        let k = 3;
+        const r = () => (k = k * 16807 % 2147483647) / 2147483647;
+        for (let i = 0; i < 16; i++) {
+          const x = 120 + r() * 760, y = 70 + r() * 250, s = 10 + r() * 34;
+          view += '<ellipse cx="'.concat(x, '" cy="').concat(y, '" rx="').concat(s, '" ry="').concat(s * 0.75, '" fill="#8a8fa8" transform="rotate(').concat(r() * 90, " ").concat(x, " ").concat(y, ')"/><ellipse cx="').concat(x - s * 0.3, '" cy="').concat(y - s * 0.2, '" rx="').concat(s * 0.3, '" ry="').concat(s * 0.2, '" fill="#a9aec4"/>');
+        }
+        view += '<polygon points="640,170 660,140 680,170 660,215" fill="#5ff2e0"/><polygon points="660,140 680,170 660,215" fill="#2ec4b6"/>';
+      } else {
+        view = '<circle cx="500" cy="420" r="300" fill="#ffb31a"/><circle cx="500" cy="420" r="300" fill="#ff5a1f" opacity=".35"/><path d="M330 170q-40-120 80-110M640 150q90-90 120 30" stroke="#ff7a59" stroke-width="18" fill="none" stroke-linecap="round" opacity=".8"/><path d="M420 140q20-80 90-60" stroke="#ffd23f" stroke-width="10" fill="none" stroke-linecap="round"/>';
+      }
+      return V('<rect width="1000" height="560" fill="#141a4c"/><rect x="90" y="40" width="820" height="330" rx="40" fill="#070b24"/><svg x="90" y="40" width="820" height="330" viewBox="90 40 820 330">'.concat(stars2(70, 11, 1e3, 400)).concat(view, '</svg><rect x="90" y="40" width="820" height="330" rx="40" fill="none" stroke="#3a44a0" stroke-width="18"/><line x1="500" y1="40" x2="500" y2="370" stroke="#3a44a0" stroke-width="10"/><rect y="400" width="1000" height="160" fill="#1f2766"/><rect x="60" y="420" width="880" height="40" rx="12" fill="#2a3380"/>').concat([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => '<circle cx="'.concat(110 + i * 86, '" cy="440" r="7" fill="').concat(["#5ff2a0", "#ffd23f", "#ff7a59", "#5ff2e0"][i % 4], '"/>')).join("")));
+    }
+    if (key === "europa") return V('<rect width="1000" height="560" fill="#060820"/>'.concat(stars2(110, 19, 1e3, 380), '<circle cx="760" cy="40" r="230" fill="#d8a77a"/><path d="M530 0h460M530 60h460M540 120h450M570 180h420" stroke="#b9805a" stroke-width="22" opacity=".7"/><ellipse cx="700" cy="140" rx="40" ry="20" fill="#c0603e"/><path d="M0 390Q300 360 600 380T1000 370V560H0Z" fill="#dff1fb"/><path d="M0 460Q400 440 700 455T1000 445V560H0Z" fill="#c4e2f2"/><path d="M60 420l140 30 90-20 160 40M520 470l120-30 200 25M300 520l160-40" stroke="#b5654a" stroke-width="4" fill="none" opacity=".7"/><g transform="translate(470 270)"><path d="M0 120L40 0h20l40 120z" fill="none" stroke="#9aa6c8" stroke-width="8"/><rect x="38" y="20" width="24" height="120" fill="#ff7a59"/><rect x="25" y="0" width="50" height="16" fill="#eef1fb"/></g>'));
+    return poolBG2(false);
   }, show2 = function(id) {
     if (cleanup) {
       cleanup();
@@ -746,11 +1143,13 @@ var _a, _b, _c, _d, _e;
     return false;
   }, renderMap2 = function() {
     const w = countWeek(), t = countToday();
-    $("#engTxt").textContent = "".concat(Math.min(S.parts, ENGINE_NEED), " of ").concat(ENGINE_NEED, " engine parts");
-    $("#engBar").style.width = Math.min(100, 100 * S.parts / ENGINE_NEED) + "%";
+    const et = ENG[Math.min(S.eng || 0, ENG.length - 1)];
+    $("#engName").textContent = (S.eng || 0) >= ENG.length ? "All engines installed" : et.n;
+    $("#engTxt").textContent = "".concat(Math.min(S.parts, et.need), " of ").concat(et.need, " engine parts \xB7 opens ").concat(et.opens);
+    $("#engBar").style.width = Math.min(100, 100 * S.parts / et.need) + "%";
     $("#mWeek").textContent = "Weekly mission: ".concat(Math.min(w, S.set.week), " of ").concat(S.set.week, " lessons");
     $("#mDay").textContent = "Today: ".concat(t, " lesson").concat(t === 1 ? "" : "s");
-    $("#places").innerHTML = PLACES.map((p) => '<button data-p="'.concat(p.id, '" aria-pressed="').concat(p.id === SEL, '">').concat(p.open ? "" : ico("lock")).concat(p.n, "</button>")).join("");
+    $("#places").innerHTML = PLACES.map((p) => '<button data-p="'.concat(p.id, '" aria-pressed="').concat(p.id === SEL, '">').concat(pOpen(p) ? "" : ico("lock")).concat(p.n, "</button>")).join("");
     $$("#places button").forEach((b) => b.onclick = () => {
       SEL = b.dataset.p;
       sfx.click();
@@ -783,10 +1182,11 @@ var _a, _b, _c, _d, _e;
     });
     const earth = narrow ? [] : ["tide", "green", "weather", "launch"];
     pos.moon = [W * 0.43, H * 0.56];
-    pos.belt = [W * 0.6, H * 0.4];
-    pos.europa = [W * 0.74, H * 0.2];
-    pos.deep = [W * 0.91, H * 0.12];
-    let route = "M".concat(pos.launch[0], " ").concat(pos.launch[1], "Q").concat(W * 0.33, " ").concat(H * 0.5, " ").concat(pos.moon[0], " ").concat(pos.moon[1], "T").concat(pos.belt[0], " ").concat(pos.belt[1], "T").concat(pos.europa[0], " ").concat(pos.europa[1], "T").concat(pos.deep[0], " ").concat(pos.deep[1]);
+    pos.belt = [W * 0.57, H * 0.42];
+    pos.storm = [W * 0.66, H * 0.29];
+    pos.europa = [W * 0.76, H * 0.17];
+    pos.deep = [W * 0.93, H * 0.1];
+    let route = "M".concat(pos.launch[0], " ").concat(pos.launch[1], "Q").concat(W * 0.33, " ").concat(H * 0.5, " ").concat(pos.moon[0], " ").concat(pos.moon[1], "T").concat(pos.belt[0], " ").concat(pos.belt[1], "T").concat(pos.storm[0], " ").concat(pos.storm[1], "T").concat(pos.europa[0], " ").concat(pos.europa[1], "T").concat(pos.deep[0], " ").concat(pos.deep[1]);
     let rocks = "";
     seed = 11;
     for (let i = 0; i < 26; i++) {
@@ -799,12 +1199,13 @@ var _a, _b, _c, _d, _e;
       const [x, y] = pos[p.id];
       const on = p.id === SEL;
       const r = narrow ? 13 : 16;
-      return '<g class="mk" data-p="'.concat(p.id, '" tabindex="0" role="button" aria-label="').concat(p.n).concat(p.open ? "" : " (locked)", '"><circle cx="').concat(x, '" cy="').concat(y, '" r="24" fill="transparent"/><circle class="ring" cx="').concat(x, '" cy="').concat(y, '" r="').concat(r + 6, '" fill="none" stroke="').concat(on ? "#ffd23f" : "#ffffff55", '" stroke-width="').concat(on ? 4 : 2, '"/><circle cx="').concat(x, '" cy="').concat(y, '" r="').concat(r, '" fill="').concat(p.open ? "#ff7a59" : "#2a3268", '"/>').concat(p.open ? '<path d="M'.concat(x - 6, " ").concat(y, 'l4 4 8-9" stroke="#2a0f06" stroke-width="3" fill="none" stroke-linecap="round"/>') : '<use href="#lock" x="'.concat(x - 9, '" y="').concat(y - 9, '" width="18" height="18"/>'), '<text class="lbl').concat(p.open ? "" : " dim", '" x="').concat(x + (p.id === "deep" || earth.includes(p.id) ? -r - 8 : r + 8), '" y="').concat(y + 5, '" text-anchor="').concat(p.id === "deep" || earth.includes(p.id) ? "end" : "start", '">').concat(narrow && p.id !== "tide" && !on ? "" : p.n, "</text></g>");
+      return '<g class="mk" data-p="'.concat(p.id, '" tabindex="0" role="button" aria-label="').concat(p.n).concat(pOpen(p) ? "" : " (locked)", '"><circle cx="').concat(x, '" cy="').concat(y, '" r="24" fill="transparent"/><circle class="ring" cx="').concat(x, '" cy="').concat(y, '" r="').concat(r + 6, '" fill="none" stroke="').concat(on ? "#ffd23f" : "#ffffff55", '" stroke-width="').concat(on ? 4 : 2, '"/><circle cx="').concat(x, '" cy="').concat(y, '" r="').concat(r, '" fill="').concat(pOpen(p) ? S.done[LIDS(EP(p.ep))[2]] ? "#2ec4b6" : "#ff7a59" : "#2a3268", '"/>').concat(pOpen(p) ? '<path d="M'.concat(x - 6, " ").concat(y, 'l4 4 8-9" stroke="#2a0f06" stroke-width="3" fill="none" stroke-linecap="round"/>') : '<use href="#lock" x="'.concat(x - 9, '" y="').concat(y - 9, '" width="18" height="18"/>'), '<text class="lbl').concat(pOpen(p) ? "" : " dim", '" x="').concat(x + (p.id === "deep" || earth.includes(p.id) ? -r - 8 : r + 8), '" y="').concat(y + 5, '" text-anchor="').concat(p.id === "deep" || earth.includes(p.id) ? "end" : "start", '">').concat(narrow && p.id !== "tide" && !on ? "" : p.n, "</text></g>");
     };
     const tr = IT(S.ship.trail).v;
     const tc = tr === "rainbow" ? "#ff6fb5" : tr[0];
     const hc = IT(S.ship.hull).v;
-    const [sx, sy] = [pos.tide[0] - (narrow ? 30 : 40), pos.tide[1] - (narrow ? 54 : 66)];
+    const here = [...PLACES].reverse().find((p) => p.ep && pOpen(p)) || PLACES[0];
+    const [sx, sy] = [pos[here.id][0] - (narrow ? 30 : 40), pos[here.id][1] - (narrow ? 54 : 66)];
     s.innerHTML = '<defs><radialGradient id="eg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#1b4fa0"/></radialGradient><radialGradient id="neb"><stop offset="0" stop-color="#ff6fb5" stop-opacity=".55"/><stop offset="1" stop-color="#ff6fb5" stop-opacity="0"/></radialGradient><radialGradient id="neb2"><stop offset="0" stop-color="#2ec4b6" stop-opacity=".5"/><stop offset="1" stop-color="#2ec4b6" stop-opacity="0"/></radialGradient><clipPath id="ec"><circle cx="'.concat(ex, '" cy="').concat(ey, '" r="').concat(er, '"/></clipPath></defs>\n<rect width="').concat(W, '" height="').concat(H, '" fill="#070b24"/>').concat(st, '\n<circle cx="').concat(W * 0.92, '" cy="').concat(H * 0.14, '" r="').concat(Math.min(W, H) * 0.22, '" fill="url(#neb)"/><circle cx="').concat(W * 0.84, '" cy="').concat(H * 0.06, '" r="').concat(Math.min(W, H) * 0.16, '" fill="url(#neb2)"/>\n<text x="').concat(W * 0.93, '" y="').concat(H * 0.26, '" font-family="Fredoka,sans-serif" font-size="30" fill="#ffffff44">?</text><text x="').concat(W * 0.8, '" y="').concat(H * 0.1, '" font-family="Fredoka,sans-serif" font-size="22" fill="#ffffff33">?</text>\n<path d="').concat(route, '" stroke="#ffffff40" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" fill="none"/>\n<circle cx="').concat(ex, '" cy="').concat(ey, '" r="').concat(er + 14, '" fill="#4aa8ff" opacity=".15"/><circle cx="').concat(ex, '" cy="').concat(ey, '" r="').concat(er, '" fill="url(#eg)"/>\n<g clip-path="url(#ec)" fill="#3fae6a"><ellipse cx="').concat(ex - er * 0.35, '" cy="').concat(ey - er * 0.55, '" rx="').concat(er * 0.32, '" ry="').concat(er * 0.16, '"/><ellipse cx="').concat(ex + er * 0.3, '" cy="').concat(ey - er * 0.7, '" rx="').concat(er * 0.22, '" ry="').concat(er * 0.1, '"/><ellipse cx="').concat(ex + er * 0.5, '" cy="').concat(ey - er * 0.3, '" rx="').concat(er * 0.2, '" ry="').concat(er * 0.18, '"/><ellipse cx="').concat(ex - er * 0.05, '" cy="').concat(ey - er * 0.25, '" rx="').concat(er * 0.16, '" ry="').concat(er * 0.09, '"/></g>\n<g clip-path="url(#ec)" fill="#fff" opacity=".7"><ellipse cx="').concat(ex - er * 0.1, '" cy="').concat(ey - er * 0.82, '" rx="').concat(er * 0.3, '" ry="').concat(er * 0.05, '"/><ellipse cx="').concat(ex + er * 0.4, '" cy="').concat(ey - er * 0.5, '" rx="').concat(er * 0.18, '" ry="').concat(er * 0.04, '"/></g>\n<circle cx="').concat(pos.moon[0], '" cy="').concat(pos.moon[1], '" r="').concat(Math.min(W, H) * 0.07, '" fill="#d9deee" opacity=".55"/>\n').concat(rocks, '\n<circle cx="').concat(W * 0.84, '" cy="').concat(H * 0.3, '" r="').concat(jr, '" fill="#d8a77a" opacity=".55"/><path d="M').concat(W * 0.84 - jr, " ").concat(H * 0.3 - jr * 0.3, "h").concat(jr * 2, "M").concat(W * 0.84 - jr, " ").concat(H * 0.3 + jr * 0.15, "h").concat(jr * 2, '" stroke="#a8724a" stroke-width="').concat(jr * 0.16, '" opacity=".5"/>\n<circle cx="').concat(pos.europa[0], '" cy="').concat(pos.europa[1], '" r="').concat(Math.min(W, H) * 0.035, '" fill="#f0e6d0" opacity=".6"/>\n<g transform="translate(').concat(sx, " ").concat(sy, ") scale(").concat(narrow ? 0.16 : 0.2, ')">').concat(shipInner2(S.ship, "m"), "</g>").concat(S.ship.pet === "pet-gerald" ? '<g transform="translate('.concat(sx - 18, " ").concat(sy + 30, ') scale(.45)"><use href="#crab" x="-36" y="-30" width="72" height="56"/></g>') : "").concat(sqAvail() ? '<g><circle cx="'.concat(pos.tide[0] + 26, '" cy="').concat(pos.tide[1] + 22, '" r="14" fill="#ff6fb5" opacity=".35" class="ant"/><path d="M').concat(pos.tide[0] + 26, " ").concat(pos.tide[1] + 12, 'l9 10-9 10-9-10z" fill="#ff6fb5"/></g>') : "", "\n").concat(PLACES.map(mk).join(""));
     $$(".mk", s).forEach((g) => {
       const go = () => {
@@ -823,19 +1224,22 @@ var _a, _b, _c, _d, _e;
   }, renderPlace2 = function() {
     const p = PLACES.find((x) => x.id === SEL);
     const el = $("#pcard");
-    if (p.id !== "tide") {
-      el.innerHTML = "<div><h2>".concat(p.n, '</h2><span class="tag">').concat(p.open ? "Open" : "Locked", "</span><p>").concat(p.t, '</p></div><div class="eps"><div class="ep locked"><div class="num">').concat(ico("lock"), '</div><div><h3>Not reachable yet</h3><div class="st">').concat(p.lock, "</div></div></div></div>");
+    if (!pOpen(p)) {
+      el.innerHTML = "<div><h2>".concat(p.n, '</h2><span class="tag">Locked</span><p>').concat(p.t, '</p></div><div class="eps"><div class="ep locked"><div class="num">').concat(ico("lock"), '</div><div><h3>Not reachable yet</h3><div class="st">').concat(pLock(p), "</div></div></div></div>");
       return;
     }
+    const ep = EP(p.ep), ids = LIDS(ep), ei = EPS.indexOf(ep);
     const row = (id, num, cls) => {
       const u = unlocked(id);
       const d = S.done[id];
       const b = S.best[id];
-      const st = b === void 0 ? "" : b === 100 ? "\u2605\u2605\u2605" : b >= S.set.good ? "\u2605\u2605\u2606" : "\u2605\u2606\u2606";
-      return '<div class="ep'.concat(cls || "").concat(u ? "" : " locked", '"><div class="num">').concat(num, "</div><div><h3>").concat(lname(id), '</h3><div class="st">').concat(SKILL(id)).concat(d ? " \xB7 best ".concat(b, '% <span class="stars">').concat(st, "</span>") : "", "</div></div>").concat(u ? '<button class="btn'.concat(d ? " alt" : "", ' sm" data-l="').concat(id, '">').concat(d ? "Replay" : "Play", "</button>") : '<span class="st">'.concat(ico("lock").replace("<svg", '<svg width="22" height="22"'), "</span>"), "</div>");
+      const st2 = b === void 0 ? "" : b === 100 ? "\u2605\u2605\u2605" : b >= S.set.good ? "\u2605\u2605\u2606" : "\u2605\u2606\u2606";
+      return '<div class="ep'.concat(cls || "").concat(u ? "" : " locked", '"><div class="num">').concat(num, "</div><div><h3>").concat(lname(id), '</h3><div class="st">').concat(SKILL(id)).concat(d ? " \xB7 best ".concat(b, '% <span class="stars">').concat(st2, "</span>") : "", "</div></div>").concat(u ? '<button class="btn'.concat(d ? " alt" : "", ' sm" data-l="').concat(id, '">').concat(d ? "Replay" : "Play", "</button>") : '<span class="st">'.concat(ico("lock").replace("<svg", '<svg width="22" height="22"'), "</span>"), "</div>");
     };
-    const lv = S.scanned ? '<p class="lvl">Ping is calibrated to: <b>'.concat(NR[S.rung.n].n, "</b> (number level ").concat(S.rung.n, ") and <b>").concat(GR[S.rung.g].n, "</b> (geometry level ").concat(S.rung.g, ").</p>") : '<p class="lvl">Ping will run a calibration scan at the start of the first lesson.</p>';
-    el.innerHTML = "<div><h2>".concat(p.n, '</h2><span class="tag">Act 1 \xB7 Episode 1 \xB7 Earth</span><p>').concat(p.t, "</p>").concat(lv, '<p class="mu small">Each lesson starts with a short story. You can skip it on replays.</p></div><div class="eps">').concat(row("l1", 1)).concat(row("l2", 2)).concat(row("boss", "!", " boss"), '\n<div class="sqh"><span class="sqdot"></span><b>Side quest: Gerald Comes Aboard</b><span class="mu small">').concat(S.done.sq2 ? "Complete! Gerald is aboard." : unlocked("sq1") ? "Exclusive reward: Gerald as a ship pet" : "Finish Pinch Test to find this signal", "</span></div>").concat(row("sq1", "S1", " side")).concat(row("sq2", "S2", " side"), "</div>");
+    const st = ep.strand;
+    const lv = !S.scanned ? '<p class="lvl">Ping will run a calibration scan at the start of the first lesson.</p>' : placed(st) ? '<p class="lvl">Main skill here: <b>'.concat(SNAME[st], "</b>. Ping has you at <b>").concat(LAD[st][S.rung[st]].n, "</b> (level ").concat(S.rung[st], ").</p>") : '<p class="lvl">Main skill here: <b>'.concat(SNAME[st], "</b>. Ping will run a quick calibration check first.</p>");
+    const sqBlock = ep.id !== "tide" ? "" : '<div class="sqh"><span class="sqdot"></span><b>Side quest: Gerald Comes Aboard</b><span class="mu small">'.concat(S.done.sq2 ? "Complete! Gerald is aboard." : unlocked("sq1") ? "Exclusive reward: Gerald as a ship pet" : "Finish Pinch Test to find this signal", "</span></div>").concat(row("sq1", "S1", " side")).concat(row("sq2", "S2", " side"));
+    el.innerHTML = "<div><h2>".concat(p.n, '</h2><span class="tag">').concat(ei < 4 ? "Act 1" : "Act 2", " \xB7 Episode ").concat(ei + 1, " \xB7 ").concat(p.w, "</span><p>").concat(p.t, "</p>").concat(lv, '<p class="mu small">Each lesson starts with a short story. You can skip it on replays.</p></div><div class="eps">').concat(row(ids[0], 1)).concat(row(ids[1], 2)).concat(row(ids[2], "!", " boss")).concat(sqBlock, "</div>");
     $$("[data-l]", el).forEach((b) => b.onclick = () => {
       sfx.click();
       startLesson2(b.dataset.l);
@@ -932,7 +1336,7 @@ var _a, _b, _c, _d, _e;
     const name = (id) => LESSONS[id] ? LESSONS[id].name : id;
     const rows = S.log.slice(-10).reverse().map((x) => "<tr><td>".concat(x.d, "</td><td>").concat(esc(name(x.id)), '</td><td class="n">').concat(x.acc, "%</td><td>").concat(x.c ? "Yes" : "No (rushed)", "</td></tr>")).join("") || '<tr><td colspan="4" class="mu">No lessons played yet.</td></tr>';
     const allAcc = S.log.length ? Math.round(S.log.reduce((a, x) => a + x.acc, 0) / S.log.length) : 0;
-    g.innerHTML = '<div class="pad16"><div class="gw"><div><h2>Pacing and bonuses</h2>\n<div class="fld"><label for="sWeek">Weekly mission goal<small>Lessons per week for the Weekly Mission bonus (+20)</small></label><input type="number" id="sWeek" min="1" max="10" value="'.concat(S.set.week, '"></div>\n<div class="fld"><label for="sGood">Sharp-work accuracy<small>Accuracy % for the +5 bonus. 100% always earns Perfect Orbit (+10).</small></label><input type="number" id="sGood" min="60" max="99" value="').concat(S.set.good, '"></div>\n<div class="fld"><label for="sCap">Daily bonus cap<small>Most lessons per day that earn Double/Triple Shift bonuses</small></label><input type="number" id="sCap" min="1" max="5" value="').concat(S.set.cap, '"></div>\n<div class="fld"><label for="sRush">Rushing check (seconds)<small>A wrong answer faster than this counts as a guess. 3 guesses in a lesson means no bonuses for it.</small></label><input type="number" id="sRush" min="0.5" max="4" step="0.5" value="').concat(S.set.rush, '"></div>\n<div class="fld"><label for="sSnd">Sound effects</label><input type="checkbox" id="sSnd" ').concat(S.sound ? "checked" : "", '></div>\n<div class="fld"><label for="sAll">Unlock every lesson and side quest<small>For testing or skipping ahead</small></label><input type="checkbox" id="sAll" ').concat(S.set.unlockAll ? "checked" : "", '></div>\n<h2 style="margin-top:22px">Levels</h2>\n<div class="fld"><label for="sN">Number level<small>').concat(S.scanned ? "Set by the calibration scan, then adjusted by lesson results." : "Not scanned yet.", '</small></label><select id="sN">').concat(Object.keys(NR).map((r) => '<option value="'.concat(r, '" ').concat(+r === S.rung.n ? "selected" : "", ">").concat(r, ": ").concat(NR[r].n, "</option>")).join(""), '</select></div>\n<div class="fld"><label for="sG">Geometry level</label><select id="sG">').concat(Object.keys(GR).map((r) => '<option value="'.concat(r, '" ').concat(+r === S.rung.g ? "selected" : "", ">").concat(r, ": ").concat(GR[r].n, "</option>")).join(""), '</select></div>\n<div class="gbtns"><button class="btn sea sm" id="gScan">Run the calibration scan now</button></div>\n').concat(S.scanLog.length ? '<p class="mu small">Last scan: '.concat(S.scanLog.map((x) => "".concat(x.s === "n" ? "N" : "G").concat(x.r, " ").concat(x.ok ? "right" : x.to ? "timed out" : "missed")).join(", "), "</p>") : "", '\n</div><div><h2>Progress</h2><div class="statg"><div><b>').concat(countToday(), "</b>today</div><div><b>").concat(countWeek(), "</b>this week</div><div><b>").concat(allAcc, "%</b>average accuracy</div><div><b>").concat(S.facts.length, "/").concat(FACTS.length, '</b>facts found</div></div>\n<h3>Recent lessons</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Lesson</th><th class="n">Accuracy</th><th>Counted</th></tr></thead><tbody>').concat(rows, '</tbody></table></div>\n<div class="gbtns"><button class="btn alt sm" id="gDust">Add 100 stardust (testing)</button><button class="btn alt sm" id="gReset">Reset all progress</button></div></div></div></div>');
+    g.innerHTML = '<div class="pad16"><div class="gw"><div><h2>Pacing and bonuses</h2>\n<div class="fld"><label for="sWeek">Weekly mission goal<small>Lessons per week for the Weekly Mission bonus (+20)</small></label><input type="number" id="sWeek" min="1" max="10" value="'.concat(S.set.week, '"></div>\n<div class="fld"><label for="sGood">Sharp-work accuracy<small>Accuracy % for the +5 bonus. 100% always earns Perfect Orbit (+10).</small></label><input type="number" id="sGood" min="60" max="99" value="').concat(S.set.good, '"></div>\n<div class="fld"><label for="sCap">Daily bonus cap<small>Most lessons per day that earn Double/Triple Shift bonuses</small></label><input type="number" id="sCap" min="1" max="5" value="').concat(S.set.cap, '"></div>\n<div class="fld"><label for="sRush">Rushing check (seconds)<small>A wrong answer faster than this counts as a guess. 3 guesses in a lesson means no bonuses for it.</small></label><input type="number" id="sRush" min="0.5" max="4" step="0.5" value="').concat(S.set.rush, '"></div>\n<div class="fld"><label for="sSnd">Sound effects</label><input type="checkbox" id="sSnd" ').concat(S.sound ? "checked" : "", '></div>\n<div class="fld"><label for="sAll">Unlock every lesson and side quest<small>For testing or skipping ahead</small></label><input type="checkbox" id="sAll" ').concat(S.set.unlockAll ? "checked" : "", '></div>\n<h2 style="margin-top:22px">Levels</h2>\n').concat(["n", "g", "m", "d", "p"].map((k) => '<div class="fld"><label for="sL'.concat(k, '">').concat(SNAME[k], " level<small>").concat(placed(k) ? "Set by calibration, then adjusted by lesson results." : "Not calibrated yet.", '</small></label><select id="sL').concat(k, '">').concat(Object.keys(LAD[k]).map((r) => '<option value="'.concat(r, '" ').concat(+r === S.rung[k] ? "selected" : "", ">").concat(r, ": ").concat(LAD[k][r].n, "</option>")).join(""), "</select></div>")).join(""), '\n<div class="gbtns"><button class="btn sea sm" id="gScan">Run the calibration scan now</button></div>\n').concat(S.scanLog.length ? '<p class="mu small">Last scan: '.concat(S.scanLog.map((x) => "".concat(x.s.toUpperCase()).concat(x.r, " ").concat(x.ok ? "right" : x.to ? "timed out" : "missed")).join(", "), "</p>") : "", '\n</div><div><h2>Progress</h2><div class="statg"><div><b>').concat(countToday(), "</b>today</div><div><b>").concat(countWeek(), "</b>this week</div><div><b>").concat(allAcc, "%</b>average accuracy</div><div><b>").concat(S.facts.length, "/").concat(FACTS.length, '</b>facts found</div></div>\n<h3>Recent lessons</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Lesson</th><th class="n">Accuracy</th><th>Counted</th></tr></thead><tbody>').concat(rows, '</tbody></table></div>\n<div class="gbtns"><button class="btn alt sm" id="gDust">Add 100 stardust (testing)</button><button class="btn alt sm" id="gReset">Reset all progress</button></div></div></div></div>');
     const num = (id, k, lo, hi) => {
       $(id).onchange = (e) => {
         let v = parseFloat(e.target.value);
@@ -947,16 +1351,17 @@ var _a, _b, _c, _d, _e;
     num("#sGood", "good", 60, 99);
     num("#sCap", "cap", 1, 5);
     num("#sRush", "rush", 0.5, 4);
-    $("#sN").onchange = (e) => {
-      S.rung.n = +e.target.value;
-      S.scanned = true;
-      save2();
-    };
-    $("#sG").onchange = (e) => {
-      S.rung.g = +e.target.value;
-      S.scanned = true;
-      save2();
-    };
+    ["n", "g", "m", "d", "p"].forEach((k) => {
+      $("#sL" + k).onchange = (e) => {
+        S.rung[k] = +e.target.value;
+        if (k === "n" || k === "g") S.scanned = true;
+        else {
+          S.placed = S.placed || {};
+          S.placed[k] = true;
+        }
+        save2();
+      };
+    });
     $("#gScan").onclick = () => runScan2(() => {
       show2("grown");
     });
@@ -995,14 +1400,16 @@ var _a, _b, _c, _d, _e;
   }, boardHTML2 = function(b) {
     if (!b) return "";
     const eq = b.eq ? '<div class="eq">'.concat(b.eq, "</div>") : "";
+    if (b.k === "note") return '<div class="board">'.concat(eq, "</div>");
     if (b.k === "tf") {
+      const ic = () => b.ic === "cell" ? '<i class="cellic"></i>' : crab();
       let cells = "";
       for (let i = 0; i < 10; i++) {
         const f = i < b.a, mv = !f && i < b.a + b.m;
-        cells += '<div class="c'.concat(mv ? " mv" : "", '">').concat(f || mv ? crab() : "", "</div>");
+        cells += '<div class="c'.concat(mv ? " mv" : "", '">').concat(f || mv ? ic() : "", "</div>");
       }
       let lo = "";
-      for (let i = 0; i < b.b - b.m; i++) lo += crab();
+      for (let i = 0; i < b.b - b.m; i++) lo += ic();
       return '<div class="board"><div class="tfrow"><div class="frame">'.concat(cells, '</div><div class="loose">').concat(lo, "</div></div>").concat(eq, "</div>");
     }
     if (b.k === "dbl") {
@@ -1025,12 +1432,16 @@ var _a, _b, _c, _d, _e;
       return '<div class="board"><svg viewBox="0 0 '.concat(W, ' 110" class="bjump">').concat(t, "</svg>").concat(eq, "</div>");
     }
     return "";
-  }, playScenes2 = function(keys, done, storm) {
-    const lines = keys.flatMap((k) => SCENES[k]);
+  }, playScenes2 = function(keys, done, bg) {
+    const lines = keys.flatMap((k) => Array.isArray(k) ? k : SCENES[k] || []);
+    if (!lines.length) {
+      done();
+      return;
+    }
     let i = 0, cast = ["ping"], board = null, ex = {};
     show2("scene");
     const stage = $("#stage");
-    stage.innerHTML = poolBG2(!!storm) + '<div class="cast" id="cast"></div><div id="bd"></div><div id="cm"></div>';
+    stage.innerHTML = sceneBG2(bg === true ? "poolStorm" : bg || "pool") + '<div class="cast" id="cast"></div><div id="bd"></div><div id="cm"></div>';
     const finish3 = () => {
       clearInterval(typeT);
       done();
@@ -1080,10 +1491,11 @@ var _a, _b, _c, _d, _e;
       $("#dNext").focus({ preventScroll: true });
     };
     step();
-  }, runScan2 = function(done) {
-    const plan = [{ s: "n", start: 5, max: NMAX, cnt: 7, T: 25 }, { s: "g", start: 4, max: GMAX, cnt: 5, T: 30 }];
+  }, runScan2 = function(done, plan) {
+    plan = plan || [{ s: "n", start: 5, max: NMAX, cnt: 7, T: 25 }, { s: "g", start: 4, max: GMAX, cnt: 5, T: 30 }];
     let pi = 0, q = 0, r, step, lastOk, asked;
-    S.scanLog = [];
+    S.scanLog = S.scanLog || [];
+    S.scanLog = S.scanLog.filter((x) => !plan.some((p) => p.s === x.s));
     RUN = { scan: true };
     show2("scan");
     const seenQ = /* @__PURE__ */ new Set();
@@ -1110,12 +1522,12 @@ var _a, _b, _c, _d, _e;
       const P = plan[pi];
       let it, tries = 0;
       do {
-        it = P.s === "n" ? NR[r].warm() : GR[r].g();
+        it = scanGen(P.s, r);
         tries++;
       } while (seenQ.has(qkey(it)) && tries < 15);
       seenQ.add(qkey(it));
       n++;
-      $("#scCount").textContent = "Question ".concat(n, " of ").concat(total, " \xB7 ").concat(P.s === "n" ? "Number sensors" : "Shape sensors");
+      $("#scCount").textContent = "Question ".concat(n, " of ").concat(total, " \xB7 ").concat(SNAME[P.s], " sensors");
       $("#scPing").innerHTML = pingSVG2(n % 3 ? "normal" : "happy", void 0, "");
       const bar = $("#scBar");
       bar.style.transition = "none";
@@ -1158,26 +1570,43 @@ var _a, _b, _c, _d, _e;
         cleanup = null;
       }
       clearTimeout(scanTimer);
-      S.scanned = true;
+      if (plan.some((p) => p.s === "n")) S.scanned = true;
+      S.placed = S.placed || {};
+      plan.forEach((p) => S.placed[p.s] = true);
       save2();
       RUN = null;
       done();
     };
     strand();
+  }, preScenes2 = function(id) {
+    const L = LESSONS[id];
+    if (L.side) return L.pre;
+    const ep = EP(L.ep);
+    if (ep.id === "tide") {
+      const band2 = BAND(S.rung.n);
+      return id === "l1" ? ["intro2", "l1" + band2] : id === "l2" ? ["l2" + band2, "storm"] : ["bossintro"];
+    }
+    const s = ep.strand, band = SBAND(s, S.rung[s]);
+    const teach = (k) => s === "n" ? nTeach2(BAND(S.rung.n), k, { lp: "fuel cells", ab: "rock samples" }[ep.id] || "samples") : SCENES[s + band + k] || [];
+    if (L.k === 0) return [ep.id + "_in", teach(1)];
+    if (L.k === 1) return [ep.id + "_mid", teach(2)];
+    return [ep.id + "_bin"];
   }, startLesson2 = function(id) {
     const L = LESSONS[id];
+    const ep = EP(L.ep);
     const go = () => {
-      RUN = { id, L, items: compose2(id), i: 0, scored: 0, first: 0, correct: 0, rapid: 0, warned: false, facts: [], bags: 0, st: {} };
+      RUN = { id, L, ep, items: compose2(id), i: 0, scored: 0, first: 0, correct: 0, rapid: 0, warned: false, facts: [], bags: 0, st: {} };
       if (L.boss) {
         RUN.moves = RUN.items.length + 3;
         RUN.total = RUN.moves;
       }
-      const band = BAND(S.rung.n);
-      const pre = id === "l1" ? ["intro2", "l1" + band] : id === "l2" ? ["l2" + band, "storm"] : id === "boss" ? ["bossintro"] : L.pre;
-      playScenes2(pre, beginItems2, L.boss);
+      const bg = L.side ? "pool" : ep.id === "tide" && L.boss ? "poolStorm" : ep.bg;
+      playScenes2(preScenes2(id), beginItems2, bg);
     };
-    if (id === "l1" && !S.scanned) playScenes2(["wake"], () => runScan2(() => playScenes2(["scanOut"], go)));
-    else go();
+    const needCal = !L.side && !placed(ep.strand) && ep.strand !== "n" && ep.strand !== "g";
+    const cal = () => needCal ? playScenes2(["calib"], () => runScan2(go, [{ s: ep.strand, start: Math.ceil(LMAX[ep.strand] / 2), max: LMAX[ep.strand], cnt: 5, T: 35 }]), ep.bg) : go();
+    if (!S.scanned) playScenes2(["wake"], () => runScan2(() => playScenes2(["scanOut"], cal)));
+    else cal();
   }, beginItems2 = function() {
     show2("play");
     $("#pTitle").textContent = lname(RUN.id);
@@ -1249,7 +1678,8 @@ var _a, _b, _c, _d, _e;
       RUN.t0 = performance.now();
     }
   }, unlockFact2 = function() {
-    const f = FACTS.find((x) => !x.q && !S.facts.includes(x.id));
+    const ep = RUN.L.ep;
+    const f = FACTS.find((x) => !x.q && x.ep === ep && !S.facts.includes(x.id)) || FACTS.find((x) => !x.q && !S.facts.includes(x.id));
     if (!f) return;
     S.facts.push(f.id);
     RUN.facts.push(f.id);
@@ -1284,7 +1714,7 @@ var _a, _b, _c, _d, _e;
     if (!RUN || !RUN.L.boss) return;
     const used = RUN.total - RUN.moves;
     $("#bBar").style.width = 100 * used / RUN.total + "%";
-    $("#bMoves").textContent = "".concat(RUN.moves, " move").concat(RUN.moves === 1 ? "" : "s", " before the surge");
+    $("#bMoves").textContent = "".concat(RUN.moves, " move").concat(RUN.moves === 1 ? "" : "s", " ").concat(RUN.ep ? RUN.ep.bossLbl : "left");
     $("#bWall").innerHTML = RUN.items.map((_, j) => '<svg viewBox="-20 -12 40 24" class="'.concat(j < RUN.bags ? "" : "e", '"><use href="#sand" x="-20" y="-12" width="40" height="24"/></svg>')).join("");
   }, bindKeys2 = function(el, press) {
     $$(".keys [data-k]", el).forEach((b) => b.onclick = () => press(b.dataset.k));
@@ -1301,14 +1731,15 @@ var _a, _b, _c, _d, _e;
   }, mastery2 = function(r) {
     const out = [];
     if (r.L.side) return out;
-    for (const k of ["n", "g"]) {
+    for (const k of ["n", "g", "m", "d", "p"]) {
       const t = r.st[k];
-      if (!t || t.sc < 2) continue;
+      if (!t || t.sc < 2 || !placed(k)) continue;
       const acc = t.f / t.sc;
+      S.hist[k] = S.hist[k] || [];
       const H = S.hist[k];
       H.push({ r: S.rung[k], acc });
       if (H.length > 30) H.shift();
-      const max = k === "n" ? NMAX : GMAX;
+      const max = LMAX[k];
       const recent = H.filter((h) => h.r === S.rung[k]).slice(-2);
       if (recent.length >= 2 && recent.every((h) => h.acc >= 0.8) && S.rung[k] < max) {
         S.rung[k]++;
@@ -1328,7 +1759,7 @@ var _a, _b, _c, _d, _e;
     if (!r) return;
     if (!won) {
       show2("results");
-      $("#resBody").innerHTML = '<div class="res"><div><h2>The surge got through!</h2><div class="resp">'.concat(bruceSVG2(""), '<p style="margin:0;font-size:19px;font-weight:700">"The... wall... got... a... little... wet. Let\'s... try... again."</p></div><p class="mu">Every answer uses a move, and every right answer stacks a sandbag. Take your time: thinking doesn\'t cost moves, only answers do.</p><div class="racts"><button class="btn" id="rRetry">Try the storm again</button><button class="btn alt" id="rMap">Back to map</button></div></div></div>');
+      $("#resBody").innerHTML = '<div class="res"><div><h2>'.concat(r.ep ? r.ep.fail : "Out of moves!", '</h2><div class="resp">').concat(bruceSVG2(""), '<p style="margin:0;font-size:19px;font-weight:700">"The... wall... got... a... little... wet. Let\'s... try... again."</p></div><p class="mu">Every answer uses a move, and every right answer stacks a sandbag. Take your time: thinking doesn\'t cost moves, only answers do.</p><div class="racts"><button class="btn" id="rRetry">Try the storm again</button><button class="btn alt" id="rMap">Back to map</button></div></div></div>');
       $("#rRetry").onclick = () => {
         RUN = null;
         startLesson2(r.id);
@@ -1341,8 +1772,8 @@ var _a, _b, _c, _d, _e;
       return;
     }
     const go = () => results2(r);
-    const post = r.L.post || (r.L.boss ? ["bossend"] : null);
-    if (post) playScenes2(post, go, false);
+    const post = r.L.post || (r.L.boss ? [r.ep.id === "tide" ? "bossend" : r.ep.id + "_bend"] : null);
+    if (post) playScenes2(post, go, r.L.side ? "pool" : r.ep.bg);
     else go();
   }, results2 = function(r) {
     RUN = null;
@@ -1381,24 +1812,41 @@ var _a, _b, _c, _d, _e;
     S.dust += dust;
     S.parts += parts;
     S.done[r.id] = true;
+    let engHTML = "";
+    if (r.L.boss && r.ep && r.ep.engine && (S.eng || 0) < r.ep.engine && S.parts >= ENG[r.ep.engine - 1].need) {
+      S.eng = r.ep.engine;
+      const E = ENG[S.eng - 1];
+      engHTML = '<div class="reward eng"><svg viewBox="-12 -12 24 24"><use href="#gear" x="-12" y="-12" width="24" height="24"/></svg><div><b>Engine installed: '.concat(E.n, "!</b><span>You can now travel to ").concat(E.opens, ". Check the star map.</span></div></div>");
+    }
     S.best[r.id] = Math.max(S.best[r.id] || 0, acc);
     save2();
     hud2();
-    const stars = acc === 100 ? 3 : acc >= S.set.good ? 2 : 1;
+    const stars3 = acc === 100 ? 3 : acc >= S.set.good ? 2 : 1;
     const starSvg = (on) => '<svg viewBox="-30 -30 60 60"><path d="M0-25L7-9 24-8 11 4 15 21 0 12-15 21-11 4-24-8-7-9z" fill="'.concat(on ? "#ffd23f" : "#ffffff22", '" stroke="').concat(on ? "#ffd23f" : "#ffffff22", '" stroke-width="5" stroke-linejoin="round"/></svg>');
-    const seq = ["l1", "l2", "boss", "sq1", "sq2"];
-    const nx = seq[seq.indexOf(r.id) + 1];
+    let nx = null, sqNext = null;
+    if (r.L.side) {
+      nx = r.id === "sq1" ? "sq2" : null;
+    } else {
+      const ids = LIDS(r.ep);
+      if (r.L.k < 2) nx = ids[r.L.k + 1];
+      else {
+        const ne = EPS[r.L.ei + 1];
+        if (ne && epOpen2(ne)) nx = LIDS(ne)[0];
+        if (r.ep.id === "tide" && !S.done.sq1) sqNext = "sq1";
+      }
+    }
     const line = flagged ? "I noticed some super-speedy guesses, so this one doesn't count toward bonuses. Next time, let's take our time!" : acc === 100 ? "Perfect! Running feelings.exe... Result: AMAZED." : acc >= S.set.good ? "Sharp work, partner. My circuits are tingling. My feathers too. Robot feathers." : "We finished it! Replays are a great way to get even sharper.";
-    const lvHTML = lv.map((x) => '<div class="lvup">'.concat(x.up ? "Level up!" : "Ping adjusted the level.", " ").concat(x.k === "n" ? "Number" : "Geometry", " skills are now at <b>").concat(x.k === "n" ? NR[S.rung.n].n : GR[S.rung.g].n, "</b>.</div>")).join("");
+    const lvHTML = lv.map((x) => '<div class="lvup">'.concat(x.up ? "Level up!" : "Ping adjusted the level.", " ").concat(SNAME[x.k], " skills are now at <b>").concat(LAD[x.k][S.rung[x.k]].n, "</b>.</div>")).join("");
     show2("results");
     sfx.win();
-    $("#resBody").innerHTML = '<div class="res"><div><h2>'.concat(r.L.boss ? "Storm beaten!" : side ? "Side quest progress!" : "Lesson complete!", '</h2><p class="mu" style="margin:6px 0 0">').concat(esc(lname(r.id)), '</p><div class="bigstars">').concat([1, 2, 3].map((i) => starSvg(i <= stars)).join(""), '</div><div class="acc">').concat(acc, '% right on the first try</div>\n<div class="resp" style="margin-top:12px">').concat(pingSVG2(flagged ? "worried" : "proud", void 0, ""), '<p style="margin:0;font-weight:700">').concat(line, "</p></div>\n").concat(lvHTML).concat(reward, "\n").concat(flagged ? '<p class="warn">Rushing check: '.concat(r.rapid, " very fast wrong answers. The lesson still counts as finished.</p>") : "", '\n<div class="racts">').concat(nx && unlocked(nx) ? '<button class="btn" id="rNext">'.concat(nx.startsWith("sq") ? "Side quest: " : "Next: ").concat(esc(lname(nx).replace("Gerald Comes Aboard, ", "")), "</button>") : "", '<button class="btn ').concat(nx ? "alt" : "", '" id="rMap">Back to map</button><button class="btn alt" id="rAgain">Replay</button></div></div>\n<div><div class="rows">').concat(rows.map((x) => "<div><span>".concat(x[0], "</span><b>+").concat(x[1], "</b></div>")).join(""), '<div class="tot"><span>Stardust earned</span><b>+').concat(dust, "</b></div>").concat(parts ? '<div class="tot"><span>Engine parts for the Launch Thrusters</span><b>+'.concat(parts, "</b></div>") : "", "</div>\n").concat(r.facts.length ? '<h3 style="margin:16px 0 8px">New in your Lab Notebook</h3><div class="newf">'.concat(r.facts.map((id) => {
+    $("#resBody").innerHTML = '<div class="res"><div><h2>'.concat(r.L.boss ? "Boss beaten!" : side ? "Side quest progress!" : "Lesson complete!", '</h2><p class="mu" style="margin:6px 0 0">').concat(esc(lname(r.id)), '</p><div class="bigstars">').concat([1, 2, 3].map((i) => starSvg(i <= stars3)).join(""), '</div><div class="acc">').concat(acc, '% right on the first try</div>\n<div class="resp" style="margin-top:12px">').concat(pingSVG2(flagged ? "worried" : "proud", void 0, ""), '<p style="margin:0;font-weight:700">').concat(line, "</p></div>\n").concat(lvHTML).concat(reward).concat(engHTML, "\n").concat(flagged ? '<p class="warn">Rushing check: '.concat(r.rapid, " very fast wrong answers. The lesson still counts as finished.</p>") : "", '\n<div class="racts">').concat(nx && unlocked(nx) ? '<button class="btn" id="rNext">'.concat(nx.startsWith("sq") ? "Side quest: " : "Next: ").concat(esc(lname(nx).replace("Gerald Comes Aboard, ", "")), "</button>") : "").concat(sqNext && unlocked(sqNext) ? '<button class="btn alt" id="rSq">Side quest: Gerald Comes Aboard</button>' : "", '<button class="btn ').concat(nx ? "alt" : "", '" id="rMap">Back to map</button><button class="btn alt" id="rAgain">Replay</button></div></div>\n<div><div class="rows">').concat(rows.map((x) => "<div><span>".concat(x[0], "</span><b>+").concat(x[1], "</b></div>")).join(""), '<div class="tot"><span>Stardust earned</span><b>+').concat(dust, "</b></div>").concat(parts ? '<div class="tot"><span>Engine parts for the Launch Thrusters</span><b>+'.concat(parts, "</b></div>") : "", "</div>\n").concat(r.facts.length ? '<h3 style="margin:16px 0 8px">New in your Lab Notebook</h3><div class="newf">'.concat(r.facts.map((id) => {
       const f = FACTS.find((x) => x.id === id);
       return "<div>".concat(ico(f.i), "<span><b>").concat(f.t, ".</b> ").concat(f.x, "</span></div>");
     }).join(""), "</div>") : "", "</div></div>");
     $("#rMap").onclick = () => show2("map");
     $("#rAgain").onclick = () => startLesson2(r.id);
     if ($("#rNext")) $("#rNext").onclick = () => startLesson2(nx);
+    if ($("#rSq")) $("#rSq").onclick = () => startLesson2("sq1");
   }, start2 = function(data) {
     var _a2, _b2, _c2;
     S = data && typeof data.dust === "number" ? Object.assign(DEF(), data) : load2();
@@ -1438,7 +1886,7 @@ var _a, _b, _c, _d, _e;
       show2("home");
     };
   };
-  var load = load2, save = save2, tone = tone2, pingSVG = pingSVG2, leahSVG = leahSVG2, junoSVG = junoSVG2, bruceSVG = bruceSVG2, rexSVG = rexSVG2, poolBG = poolBG2, polyPts = polyPts2, opts = opts2, nlAdd = nlAdd2, nlSub = nlSub2, mkTF = mkTF2, mkBal = mkBal2, mkBalDbl = mkBalDbl2, fixItem = fixItem2, bubSet = bubSet2, factPad = factPad2, factFix = factFix2, arrItem = arrItem2, nlSkip = nlSkip2, nlSpot = nlSpot2, nlTens = nlTens2, noReg = noReg2, reg = reg2, gateOrd = gateOrd2, symItem = symItem2, posItem = posItem2, rulerItem = rulerItem2, honeyItem = honeyItem2, cyc = cyc2, compose = compose2, show = show2, hud = hud2, toast = toast2, inRun = inRun2, guardLeave = guardLeave2, confirmLeave = confirmLeave2, renderMap = renderMap2, drawMap = drawMap2, renderPlace = renderPlace2, shipInner = shipInner2, renderHangar = renderHangar2, renderNotebook = renderNotebook2, renderGrown = renderGrown2, boardHTML = boardHTML2, playScenes = playScenes2, runScan = runScan2, startLesson = startLesson2, beginItems = beginItems2, dots = dots2, fbSet = fbSet2, nextItem = nextItem2, newTarget = newTarget2, judge = judge2, unlockFact = unlockFact2, wrong = wrong2, itemDone = itemDone2, updBoss = updBoss2, bindKeys = bindKeys2, mastery = mastery2, finish = finish2, results = results2, start = start2;
+  var load = load2, save = save2, tone = tone2, pingSVG = pingSVG2, leahSVG = leahSVG2, junoSVG = junoSVG2, bruceSVG = bruceSVG2, rexSVG = rexSVG2, poolBG = poolBG2, polyPts = polyPts2, opts = opts2, nlAdd = nlAdd2, nlSub = nlSub2, mkTF = mkTF2, mkBal = mkBal2, mkBalDbl = mkBalDbl2, fixItem = fixItem2, bubSet = bubSet2, factPad = factPad2, factFix = factFix2, arrItem = arrItem2, nlSkip = nlSkip2, nlSpot = nlSpot2, nlTens = nlTens2, noReg = noReg2, reg = reg2, gateOrd = gateOrd2, symItem = symItem2, posItem = posItem2, rulerItem = rulerItem2, honeyItem = honeyItem2, composeSQ = composeSQ2, clockItem = clockItem2, coinItem = coinItem2, billItem = billItem2, unitItem = unitItem2, elapsedItem = elapsedItem2, beakerItem = beakerItem2, dialItem = dialItem2, thermoItem = thermoItem2, calItem = calItem2, convItem = convItem2, cmpItem = cmpItem2, dItems = dItems2, tallyItem = tallyItem2, pictoItem = pictoItem2, barRead = barRead2, barBuild = barBuild2, lplotItem = lplotItem2, lgraphItem = lgraphItem2, statItem = statItem2, seqItem = seqItem2, rotItem = rotItem2, growItem = growItem2, skipSeq = skipSeq2, oddEven = oddEven2, ruleItem = ruleItem2, timesPat = timesPat2, gridItem = gridItem2, fibItem = fibItem2, dblItem = dblItem2, latin = latin2, kenItem = kenItem2, gatesItem = gatesItem2, mazeItem = mazeItem2, epOpen = epOpen2, cyc = cyc2, compose = compose2, nTeach = nTeach2, stars = stars2, sceneBG = sceneBG2, show = show2, hud = hud2, toast = toast2, inRun = inRun2, guardLeave = guardLeave2, confirmLeave = confirmLeave2, renderMap = renderMap2, drawMap = drawMap2, renderPlace = renderPlace2, shipInner = shipInner2, renderHangar = renderHangar2, renderNotebook = renderNotebook2, renderGrown = renderGrown2, boardHTML = boardHTML2, playScenes = playScenes2, runScan = runScan2, preScenes = preScenes2, startLesson = startLesson2, beginItems = beginItems2, dots = dots2, fbSet = fbSet2, nextItem = nextItem2, newTarget = newTarget2, judge = judge2, unlockFact = unlockFact2, wrong = wrong2, itemDone = itemDone2, updBoss = updBoss2, bindKeys = bindKeys2, mastery = mastery2, finish = finish2, results = results2, start = start2;
   const RObs = window.ResizeObserver || class {
     constructor(f) {
       this.h = () => f();
@@ -2130,40 +2578,349 @@ var _a, _b, _c, _d, _e;
     } }
   };
   const GMAX = 10;
-  const LESSONS = {
-    l1: { name: "Pinch Test", main: "a", parts: 1 },
-    l2: { name: "Twin Stars", main: "b", parts: 1 },
-    boss: { name: "Rex's Rounded Forecast", boss: true, parts: 2 },
-    sq1: { name: "Gerald Comes Aboard, part 1: Measuring Gerald", side: true, pre: ["sq1in"], post: ["sq1out"] },
-    sq2: { name: "Gerald Comes Aboard, part 2: Building the Tank", side: true, pre: ["sq2in"], post: ["sq2out"] }
+  const NV = "#2a3a7a";
+  Object.assign(FIG, {
+    clock: (h, m) => {
+      let t = '<circle cx="80" cy="80" r="72" fill="#fff" stroke="#2a3a7a" stroke-width="6"/>';
+      for (let i = 1; i <= 12; i++) {
+        const a = (i * 30 - 90) * Math.PI / 180;
+        t += '<text x="'.concat(80 + 56 * Math.cos(a), '" y="').concat(86 + 56 * Math.sin(a), '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="17" fill="#1a1d3a">').concat(i, "</text>");
+      }
+      for (let i = 0; i < 60; i++) {
+        const a = (i * 6 - 90) * Math.PI / 180, r1 = i % 5 ? 66 : 63;
+        t += '<line x1="'.concat(80 + r1 * Math.cos(a), '" y1="').concat(80 + r1 * Math.sin(a), '" x2="').concat(80 + 69 * Math.cos(a), '" y2="').concat(80 + 69 * Math.sin(a), '" stroke="#2a3a7a" stroke-width="').concat(i % 5 ? 1 : 2.5, '"/>');
+      }
+      const ha = (h % 12 + m / 60) * 30 - 90, ma = m * 6 - 90, P = (a, l) => "".concat(80 + l * Math.cos(a * Math.PI / 180), " ").concat(80 + l * Math.sin(a * Math.PI / 180));
+      t += '<path d="M80 80L'.concat(P(ha, 36), '" stroke="#ff7a59" stroke-width="7" stroke-linecap="round"/><path d="M80 80L').concat(P(ma, 56), '" stroke="#2a3a7a" stroke-width="4.5" stroke-linecap="round"/><circle cx="80" cy="80" r="5" fill="#1a1d3a"/>');
+      return svgw("0 0 160 160", t);
+    },
+    coins: (list) => {
+      const C = { q: [17, "25\xA2", "#d6dbe6"], d: [12, "10\xA2", "#d6dbe6"], n: [15, "5\xA2", "#c9ced9"], p: [13, "1\xA2", "#d9935a"] };
+      let x = 10, y = 10, rowH = 0, t = "", W = 330;
+      list.forEach((k) => {
+        if (k === "b" || k === "b5") {
+          if (x + 86 > W) {
+            x = 10;
+            y += rowH + 10;
+            rowH = 0;
+          }
+          t += '<rect x="'.concat(x, '" y="').concat(y, '" width="82" height="40" rx="5" fill="#9fd8a5" stroke="#2f7a3a" stroke-width="2"/><text x="').concat(x + 41, '" y="').concat(y + 27, '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="18" fill="#1f4d26">').concat(k === "b" ? "$1" : "$5", "</text>");
+          x += 92;
+          rowH = Math.max(rowH, 40);
+        } else {
+          const [r, l, c] = C[k];
+          if (x + 2 * r > W) {
+            x = 10;
+            y += rowH + 10;
+            rowH = 0;
+          }
+          t += '<circle cx="'.concat(x + r, '" cy="').concat(y + r, '" r="').concat(r, '" fill="').concat(c, '" stroke="#7d8494" stroke-width="2"/><text x="').concat(x + r, '" y="').concat(y + r + 4, '" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="').concat(r > 14 ? 11 : 9, '" fill="#1a1d3a">').concat(l, "</text>");
+          x += 2 * r + 8;
+          rowH = Math.max(rowH, 2 * r);
+        }
+      });
+      const mw = Math.max(...[0].concat((t.match(/(?:cx|x)="([\d.]+)"/g) || []).map((m) => +m.replace(/[^\d.]/g, "")))) + 50;
+      return svgw("0 0 ".concat(mw * 1.6, " ").concat((y + rowH + 10) * 1.6), '<g transform="scale(1.6)">'.concat(t, "</g>"));
+    },
+    beaker: (v, max, step, unit) => {
+      const H = 180, y0 = 20, sc = H / max;
+      let t = '<path d="M40 '.concat(y0, "v").concat(H, "q0 10 10 10h60q10 0 10-10v-").concat(H, '" fill="#ffffff18" stroke="#fff" stroke-width="3"/><rect x="43" y="').concat(y0 + H - v * sc, '" width="74" height="').concat(v * sc, '" fill="#2ec4b6" opacity=".8"/>');
+      for (let k = 0; k <= max; k += step) {
+        const yy = y0 + H - k * sc, big = k / step % 2 === 0;
+        t += '<line x1="117" x2="'.concat(big ? 100 : 107, '" y1="').concat(yy, '" y2="').concat(yy, '" stroke="#fff" stroke-width="2"/>').concat(big ? '<text x="124" y="'.concat(yy + 5, '" font-family="Fredoka,sans-serif" font-size="13" fill="#e8ecff">').concat(k, "</text>") : "");
+      }
+      t += '<text x="80" y="'.concat(y0 + H + 30, '" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="14" fill="#c3caf0">').concat(unit, "</text>");
+      return svgw("0 0 170 240", t);
+    },
+    dial: (v, max, step, unit) => {
+      let t = '<path d="M20 120a100 100 0 0 1 200 0z" fill="#fff"/>';
+      for (let k = 0; k <= max; k += step) {
+        const a2 = Math.PI * (1 - k / max), big = k / step % 2 === 0;
+        t += '<line x1="'.concat(120 + 92 * Math.cos(a2), '" y1="').concat(120 - 92 * Math.sin(a2), '" x2="').concat(120 + (big ? 76 : 84) * Math.cos(a2), '" y2="').concat(120 - (big ? 76 : 84) * Math.sin(a2), '" stroke="#1a1d3a" stroke-width="2"/>').concat(big ? '<text x="'.concat(120 + 62 * Math.cos(a2), '" y="').concat(125 - 62 * Math.sin(a2), '" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" fill="#1a1d3a">').concat(k, "</text>") : "");
+      }
+      const a = Math.PI * (1 - v / max);
+      t += '<line x1="120" y1="120" x2="'.concat(120 + 86 * Math.cos(a), '" y2="').concat(120 - 86 * Math.sin(a), '" stroke="#ff7a59" stroke-width="4" stroke-linecap="round"/><circle cx="120" cy="120" r="7" fill="#1a1d3a"/><text x="120" y="146" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="14" fill="#c3caf0">').concat(unit, "</text>");
+      return svgw("0 0 240 156", t);
+    },
+    thermo: (v, lo, hi, step) => {
+      const H = 200, y0 = 14, sc = H / (hi - lo), yv = y0 + H - (v - lo) * sc;
+      let t = '<rect x="56" y="'.concat(y0 - 6, '" width="24" height="').concat(H + 12, '" rx="12" fill="#fff"/><circle cx="68" cy="').concat(y0 + H + 22, '" r="20" fill="#ff5a5a"/><rect x="62" y="').concat(yv, '" width="12" height="').concat(y0 + H + 10 - yv, '" fill="#ff5a5a"/>');
+      for (let k = lo; k <= hi; k += step) {
+        const yy = y0 + H - (k - lo) * sc, big = (k - lo) / step % 2 === 0;
+        t += '<line x1="80" x2="'.concat(big ? 96 : 90, '" y1="').concat(yy, '" y2="').concat(yy, '" stroke="#fff" stroke-width="2"/>').concat(big ? '<text x="100" y="'.concat(yy + 5, '" font-family="Fredoka,sans-serif" font-size="13" fill="#e8ecff">').concat(k, "</text>") : "");
+      }
+      t += '<text x="30" y="30" font-family="Nunito,sans-serif" font-weight="800" font-size="16" fill="#c3caf0">\xB0C</text>';
+      return svgw("0 0 150 262", t);
+    },
+    cal: (off, days, a, b, name) => {
+      let t = '<text x="140" y="18" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="16" fill="#e8ecff">'.concat(name, "</text>");
+      ["S", "M", "T", "W", "T", "F", "S"].forEach((d, i) => t += '<text x="'.concat(20 + i * 40, '" y="42" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#c3caf0">').concat(d, "</text>"));
+      for (let d = 1; d <= days; d++) {
+        const k = d - 1 + off, x = 20 + k % 7 * 40, y = 66 + Math.floor(k / 7) * 30;
+        const hl = d === a || d === b;
+        t += "".concat(hl ? '<circle cx="'.concat(x, '" cy="').concat(y - 5, '" r="13" fill="').concat(d === a ? "#2ec4b6" : "#ff7a59", '"/>') : "", '<text x="').concat(x, '" y="').concat(y, '" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" fill="').concat(hl ? "#0b1030" : "#fff", '">').concat(d, "</text>");
+      }
+      return svgw("0 0 280 ".concat(66 + Math.ceil((days + off) / 7) * 30), t);
+    },
+    bars: (items, max, step, unit) => {
+      const W = 340, H = 210, L = 40, B = 170, bw = Math.min(50, (W - L - 20) / items.length - 14);
+      let t = "";
+      for (let k = 0; k <= max; k += step) {
+        const y = B - k / max * (B - 14);
+        t += '<line x1="'.concat(L, '" x2="').concat(W - 6, '" y1="').concat(y, '" y2="').concat(y, '" stroke="#ffffff26"/><text x="').concat(L - 8, '" y="').concat(y + 5, '" text-anchor="end" font-family="Fredoka,sans-serif" font-size="13" fill="#e8ecff">').concat(k, "</text>");
+      }
+      items.forEach((it, i) => {
+        const x = L + 14 + i * ((W - L - 20) / items.length), h = it.v / max * (B - 14);
+        t += '<rect x="'.concat(x, '" y="').concat(B - h, '" width="').concat(bw, '" height="').concat(h, '" fill="').concat(["#ff7a59", "#2ec4b6", "#ffd23f", "#7cc4ff", "#ff9fce"][i % 5], '"/><text x="').concat(x + bw / 2, '" y="').concat(B + 18, '" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#e8ecff">').concat(it.l, "</text>");
+      });
+      t += '<line x1="'.concat(L, '" x2="').concat(L, '" y1="10" y2="').concat(B, '" stroke="#fff" stroke-width="2"/><line x1="').concat(L, '" x2="').concat(W - 6, '" y1="').concat(B, '" y2="').concat(B, '" stroke="#fff" stroke-width="2"/><text x="6" y="12" font-family="Nunito,sans-serif" font-size="11" fill="#c3caf0">').concat(unit || "", "</text>");
+      return svgw("0 0 ".concat(W, " ").concat(H), t);
+    },
+    picto: (items, per, ic) => '<div class="picto">'.concat(items.map((it) => "<div><span>".concat(it.l, '</span><span class="pics">').concat(Array.from({ length: Math.ceil(it.v / per) }, (_, i) => {
+      const part = (i + 1) * per > it.v;
+      return '<i class="pic'.concat(part ? " half" : "", '">').concat(ic, "</i>");
+    }).join(""), "</span></div>")).join(""), '<p class="key">Key: each ').concat(ic, " = ").concat(per, "</p></div>"),
+    tally: (items) => '<table class="dtab"><tbody>'.concat(items.map((it) => "<tr><th>".concat(it.l, '</th><td class="tal">').concat('<span class="t5">||||</span> '.repeat(Math.floor(it.v / 5))).concat("|".repeat(it.v % 5), "</td></tr>")).join(""), "</tbody></table>"),
+    table: (head, rows) => '<table class="dtab"><thead><tr>'.concat(head.map((h) => "<th>".concat(h, "</th>")).join(""), "</tr></thead><tbody>").concat(rows.map((r) => "<tr>".concat(r.map((c) => "<td>".concat(c, "</td>")).join(""), "</tr>")).join(""), "</tbody></table>"),
+    lplot: (vals, lo, hi) => {
+      const W = 320, X = (v) => 20 + (W - 40) * (v - lo) / (hi - lo);
+      const cnt = {};
+      let t = '<line x1="20" x2="'.concat(W - 20, '" y1="130" y2="130" stroke="#fff" stroke-width="2"/>');
+      for (let v = lo; v <= hi; v++) t += '<line x1="'.concat(X(v), '" x2="').concat(X(v), '" y1="124" y2="136" stroke="#fff" stroke-width="2"/><text x="').concat(X(v), '" y="154" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" fill="#e8ecff">').concat(v, "</text>");
+      vals.forEach((v) => {
+        cnt[v] = (cnt[v] || 0) + 1;
+        t += '<text x="'.concat(X(v), '" y="').concat(124 - cnt[v] * 16, '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" fill="#ffd23f">\xD7</text>');
+      });
+      return svgw("0 0 ".concat(W, " 166"), t);
+    },
+    lgraph: (pts, max, step, unit) => {
+      const W = 340, H = 210, L = 40, B = 170, X = (i) => L + 20 + i * ((W - L - 40) / (pts.length - 1)), Y = (v) => B - v / max * (B - 14);
+      let t = "";
+      for (let k = 0; k <= max; k += step) t += '<line x1="'.concat(L, '" x2="').concat(W - 6, '" y1="').concat(Y(k), '" y2="').concat(Y(k), '" stroke="#ffffff26"/><text x="').concat(L - 8, '" y="').concat(Y(k) + 5, '" text-anchor="end" font-family="Fredoka,sans-serif" font-size="13" fill="#e8ecff">').concat(k, "</text>");
+      t += '<polyline points="'.concat(pts.map((p, i) => X(i) + "," + Y(p.v)).join(" "), '" fill="none" stroke="#ffd23f" stroke-width="3"/>');
+      pts.forEach((p, i) => t += '<circle cx="'.concat(X(i), '" cy="').concat(Y(p.v), '" r="5" fill="#ffd23f"/><text x="').concat(X(i), '" y="').concat(B + 18, '" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#e8ecff">').concat(p.l, "</text>"));
+      t += '<line x1="'.concat(L, '" x2="').concat(L, '" y1="10" y2="').concat(B, '" stroke="#fff" stroke-width="2"/><line x1="').concat(L, '" x2="').concat(W - 6, '" y1="').concat(B, '" y2="').concat(B, '" stroke="#fff" stroke-width="2"/><text x="6" y="12" font-family="Nunito,sans-serif" font-size="11" fill="#c3caf0">').concat(unit || "", "</text>");
+      return svgw("0 0 ".concat(W, " ").concat(H), t);
+    },
+    grow: (stages) => {
+      let t = "", x = 10;
+      stages.forEach((n, si) => {
+        const cols = Math.ceil(n / 4);
+        for (let i = 0; i < n; i++) t += '<rect x="'.concat(x + Math.floor(i / 4) * 16, '" y="').concat(100 - i % 4 * 16, '" width="14" height="14" rx="2" fill="#2ec4b6"/>');
+        t += '<text x="'.concat(x + cols * 8, '" y="140" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" fill="#e8ecff">Day ').concat(si + 1, "</text>");
+        x += cols * 16 + 30;
+      });
+      t += '<text x="'.concat(x + 10, '" y="104" font-family="Fredoka,sans-serif" font-size="34" fill="#ffd23f">?</text>');
+      return svgw("0 0 ".concat(x + 40, " 150"), t);
+    },
+    cmp: (a, b, kind) => {
+      if (kind === "len") {
+        const S2 = 260 / Math.max(a, b);
+        return svgw("0 0 300 110", '<text x="4" y="34" font-family="Fredoka,sans-serif" font-size="18" fill="#e8ecff">A</text><rect x="26" y="18" width="'.concat(a * S2, '" height="20" rx="10" fill="#2f8f4a"/><text x="4" y="84" font-family="Fredoka,sans-serif" font-size="18" fill="#e8ecff">B</text><rect x="26" y="68" width="').concat(b * S2, '" height="20" rx="10" fill="#2f8f4a"/>'));
+      }
+      const bk = (x, w, h, l) => '<path d="M'.concat(x, " ").concat(120 - h, "v").concat(h, "h").concat(w, "v-").concat(h, '" fill="#ffffff18" stroke="#fff" stroke-width="3"/><rect x="').concat(x + 3, '" y="').concat(120 - h * 0.85, '" width="').concat(w - 6, '" height="').concat(h * 0.85, '" fill="#2ec4b6" opacity=".8"/><text x="').concat(x + w / 2, '" y="142" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="18" fill="#e8ecff">').concat(l, "</text>");
+      return svgw("0 0 260 150", bk(30, a * 14, a * 8, "A") + bk(150, b * 14, b * 8, "B"));
+    }
+  });
+  const SHP = (k, c, rot = 0) => '<svg viewBox="-20 -20 40 40" class="shp" aria-hidden="true"><g transform="rotate('.concat(rot, ')" fill="').concat(c, '">').concat({ circle: '<circle r="14"/>', square: '<rect x="-13" y="-13" width="26" height="26" rx="3"/>', tri: '<path d="M0-15L14 12H-14z"/>', star: '<path d="M0-15L4-5 15-4 7 3 9 14 0 8-9 14-7 3-15-4-4-5z"/>', arrow: '<path d="M-12-4h14v-8l12 12-12 12v-8h-14z"/>', hex: '<polygon points="14,0 7,12 -7,12 -14,0 -7,-12 7,-12"/>' }[k], "</g></svg>");
+  const fmtT = (h, m) => "".concat(h, ":").concat(String(m).padStart(2, "0"));
+  const cents = (c) => c >= 100 ? "$".concat(Math.floor(c / 100), ".").concat(String(c % 100).padStart(2, "0")) : "".concat(c, "\xA2");
+  const UNITQ = [["a garden hose", "15 m", ["15 cm", "15 km"]], ["a seed", "5 mm", ["5 m", "5 km"]], ["a seed tray", "40 cm", ["40 m", "40 km"]], ["the walk to the launch pad", "2 km", ["2 cm", "2 m"]], ["a pencil", "15 cm", ["15 m", "15 km"]], ["the greenhouse", "20 m", ["20 cm", "20 km"]], ["a watering can of water", "5 L", ["5 mL", "500 L"]], ["a spoonful of plant food", "5 mL", ["5 L", "50 L"]]];
+  const MR = {
+    1: { n: "Comparing lengths and amounts", a: [cmpItem2], b: [cmpItem2, () => rulerItem2(pick(["shell", "kelp"]), R(3, 9), 0)] },
+    2: { n: "Measuring with a ruler", a: [() => rulerItem2(pick(["shell", "kelp", "gerald"]), R(3, 11), 0)], b: [() => rulerItem2(pick(["shell", "kelp"]), R(3, 9), R(1, 3))] },
+    3: { n: "Time to the hour and half hour", a: [() => clockItem2(30)], b: [() => clockItem2(30), cmpItem2] },
+    4: { n: "Counting coins", a: [() => coinItem2(100)], b: [() => coinItem2(100), () => clockItem2(30)] },
+    5: { n: "Units and estimating length", a: [unitItem2, () => rulerItem2("kelp", R(4, 9), R(1, 3))], b: [unitItem2, () => coinItem2(100)] },
+    6: { n: "Time to 5 minutes", a: [() => clockItem2(5)], b: [() => clockItem2(5), unitItem2] },
+    7: { n: "Bills and coins", a: [billItem2], b: [billItem2, () => clockItem2(5)] },
+    8: { n: "Elapsed time", a: [() => elapsedItem2(0)], b: [() => elapsedItem2(1), billItem2] },
+    9: { n: "Mass and liquid volume", a: [beakerItem2, dialItem2], b: [dialItem2, beakerItem2] },
+    10: { n: "Reading thermometers", a: [() => thermoItem2(0)], b: [() => thermoItem2(0), beakerItem2] },
+    11: { n: "Calendars and elapsed days", a: [calItem2], b: [calItem2, () => elapsedItem2(1)] },
+    12: { n: "Converting units", a: [convItem2], b: [convItem2, () => thermoItem2(1)] }
   };
+  const CRE = ["Crabs", "Snails", "Sea stars", "Mussels", "Barnacles"];
+  const pickL = (n, list) => shuffle(list.slice()).slice(0, n);
+  const most = (it) => it.reduce((a, b) => b.v > a.v ? b : a);
+  const ICS = '<svg viewBox="-12 -12 24 24" width="22" height="22"><use href="#dust" x="-12" y="-12" width="24" height="24"/></svg>';
+  const DR = {
+    1: { n: "Tally marks", a: [tallyItem2], b: [tallyItem2] },
+    2: { n: "Picture graphs", a: [() => pictoItem2(1), tallyItem2], b: [() => pictoItem2(1), barBuild2] },
+    3: { n: "Bar graphs", a: [barRead2], b: [barRead2, barBuild2] },
+    4: { n: "Graphs with a key or scale", a: [() => pictoItem2(pick([2, 5])), barRead2], b: [() => pictoItem2(pick([2, 5])), barBuild2] },
+    5: { n: "Line plots", a: [lplotItem2], b: [lplotItem2, barRead2] },
+    6: { n: "Line graphs", a: [lgraphItem2], b: [lgraphItem2, lplotItem2] },
+    7: { n: "Mean and range", a: [statItem2], b: [statItem2, lgraphItem2] }
+  };
+  const COL = ["#ff7a59", "#2ec4b6", "#ffd23f", "#7cc4ff"];
+  const PR = { 1: { n: "Repeating patterns", a: [seqItem2], b: [seqItem2] }, 2: { n: "Growing patterns", a: [growItem2], b: [growItem2, seqItem2] }, 3: { n: "Skip-counting patterns", a: [skipSeq2], b: [skipSeq2, growItem2] }, 4: { n: "Odd and even", a: [oddEven2], b: [oddEven2, skipSeq2] }, 5: { n: "Rule machines", a: [() => ruleItem2(0)], b: [() => ruleItem2(0), oddEven2] }, 6: { n: "Turning patterns", a: [rotItem2], b: [rotItem2, () => ruleItem2(0)] }, 7: { n: "Patterns in sums", a: [skipSeq2, () => ruleItem2(0)], b: [rotItem2, skipSeq2] }, 8: { n: "Times-table patterns", a: [timesPat2], b: [timesPat2, () => ruleItem2(0)] }, 9: { n: "Two-step rules", a: [() => ruleItem2(1)], b: [() => ruleItem2(1), timesPat2] }, 10: { n: "Number grids with two rules", a: [gridItem2], b: [gridItem2, () => ruleItem2(1)] }, 11: { n: "Missing terms and Fibonacci", a: [fibItem2], b: [fibItem2, gridItem2] }, 12: { n: "Doubling and halving", a: [dblItem2], b: [dblItem2, fibItem2] } };
+  const GL = {};
+  Object.keys(GR).forEach((r) => GL[r] = { n: GR[r].n, a: [GR[r].g], b: [GR[r].g] });
+  const LAD = { n: NR, g: GL, m: MR, d: DR, p: PR };
+  const LMAX = { n: NMAX, g: GMAX, m: 12, d: 7, p: 12 };
+  const SNAME = { n: "Number", g: "Geometry", m: "Measurement and time", d: "Data", p: "Patterns" };
+  const SBAND = (s, r) => s === "n" ? BAND(r) : s === "d" ? r <= 2 ? "A" : r <= 4 ? "B" : "C" : r <= (s === "g" ? 3 : 4) ? "A" : r <= (s === "g" ? 6 : 8) ? "B" : "C";
+  const scanGen = (s, r) => {
+    const L = LAD[s][r];
+    if (s === "n") return L.warm();
+    if (s === "g") return GR[r].g();
+    return pick(L.a.concat(L.b))();
+  };
+  const GATE_RULES = [[(r) => r <= 3, [["even", (x) => x % 2 === 0, () => R(2, 20)], ["odd", (x) => x % 2 === 1, () => R(2, 20)], ["more than 10", (x) => x > 10, () => R(2, 19)], ["less than 8", (x) => x < 8, () => R(2, 15)]]], [(r) => r <= 6, [["even", (x) => x % 2 === 0, () => R(11, 99)], ["more than 50", (x) => x > 50, () => R(11, 99)], ["with 5 ones", (x) => x % 10 === 5, () => R(11, 99)], ["with 3 tens", (x) => Math.floor(x / 10) === 3, () => R(11, 79)]]], [(r) => r <= 11, [["in the 5 times table", (x) => x % 5 === 0, () => R(6, 60)], ["in the 4 times table", (x) => x % 4 === 0, () => R(6, 48)], ["in the 3 times table", (x) => x % 3 === 0, () => R(6, 36)], ["in the 10 times table", (x) => x % 10 === 0, () => R(6, 100)]]], [() => true, [["that 4 shares equally", (x) => x % 4 === 0, () => R(6, 48)], ["that 6 shares equally", (x) => x % 6 === 0, () => R(6, 60)], ["in the 7 times table", (x) => x % 7 === 0, () => R(6, 70)]]]];
+  const GATES = { ord: () => gateOrd2(S.rung.n), honey: () => Object.assign(honeyItem2(), { s: "gate" }), ken: kenItem2, gates: gatesItem2, maze: mazeItem2 };
+  const EPS = [
+    { id: "tide", place: "tide", n: "Tide Pools", strand: "n", gate: "ord", bg: "pool", names: ["Pinch Test", null, "Rex's Rounded Forecast"], bossLbl: "before the surge", fail: "The surge got through!", fact: "tide" },
+    { id: "gh", place: "green", n: "Greenhouse", strand: "m", gate: "honey", bg: "green", names: ["Sprout Squad", "Seed Money", "Heatwave!"], bossLbl: "before the plants wilt", fail: "The plants wilted!" },
+    { id: "ws", place: "weather", n: "Weather Station", strand: "d", gate: "ord", bg: "weather", names: ["Cloud Count", "Reading the Sky", "Forecast Showdown"], bossLbl: "before the storm front hits", fail: "The storm front beat us!" },
+    { id: "lp", place: "launch", n: "Launch Pad", strand: "n", gate: "ken", bg: "launch", names: ["Fuel Up", "Systems Check", "T-Minus Ten"], bossLbl: "before the launch window closes", fail: "The launch window closed!", engine: 1 },
+    { id: "mb", place: "moon", n: "Moon Base", strand: "g", gate: "gates", bg: "moon", names: ["Dome Builders", "Airlock Drill", "Meteor Shower"], bossLbl: "before the meteors hit", fail: "A meteor cracked the dome!", engine: 2, needEng: 1 },
+    { id: "ab", place: "belt", n: "Asteroid Belt", strand: "n", gate: "maze", bg: "belt", names: ["Rock Samples", "The New Crystal", "Through the Belt"], bossLbl: "before the rocks close in", fail: "The rocks closed in!", needEng: 2 },
+    { id: "ss", place: "storm", n: "Solar Storm", strand: "p", gate: "honey", bg: "flare", names: ["Flare Patterns", "Shield Lattice", "Ride It Out"], bossLbl: "before the shields fail", fail: "The shields flickered out!", needEng: 2 },
+    { id: "eu", place: "europa", n: "Europa", strand: "m", gate: "maze", bg: "europa", names: ["Ice Drill", "Under the Ice", "Something Alive"], bossLbl: "before the drill freezes", fail: "The drill froze solid!", needEng: 2 }
+  ];
+  const ENG = [{ n: "Launch Thrusters", need: 16, opens: "the Moon" }, { n: "Ion Drive", need: 20, opens: "the Asteroid Belt, the Solar Storm and Europa" }, { n: "Fold Drive", need: 32, opens: "Deep Space (coming in the next build)" }];
+  const LIDS = (ep) => ep.id === "tide" ? ["l1", "l2", "boss"] : [ep.id + "1", ep.id + "2", ep.id + "b"];
+  const LESSONS = { sq1: { name: "Gerald Comes Aboard, part 1: Measuring Gerald", side: true, pre: ["sq1in"], post: ["sq1out"], ep: "tide" }, sq2: { name: "Gerald Comes Aboard, part 2: Building the Tank", side: true, pre: ["sq2in"], post: ["sq2out"], ep: "tide" } };
+  EPS.forEach((ep, ei) => LIDS(ep).forEach((id, k) => LESSONS[id] = { ep: ep.id, ei, k, boss: k === 2, name: ep.names[k] }));
+  const EP = (id) => EPS.find((e) => e.id === id);
   const L2NAMES = { A: "Twin Stars", B: "Big Jumps", C: "Turn It Around", D: "Fact Families" };
-  const SKILL = (id) => {
-    const r = S.rung.n;
-    if (id === "l1") return NR[r].n;
-    if (id === "l2") return { A: "Doubles and near doubles", B: "Jumping by tens", C: "Skip counting and turn-around facts", D: "Fact families" }[BAND(r)];
-    if (id === "boss") return "Boss: beat the storm surge";
-    if (id === "sq1") return "Side quest \xB7 Measuring length";
-    return "Side quest \xB7 Perimeter, area and honeycomb puzzles";
+  const lname = (id) => {
+    const L = LESSONS[id];
+    if (id === "l2") return L2NAMES[BAND(S.rung.n)];
+    return L.name;
   };
-  const tagN = (it) => (it.s = it.s || "n", it);
-  const ORDER = ["l1", "l2", "boss"];
-  const unlocked = (id) => S.set.unlockAll || id === "l1" || id === "l2" && S.done.l1 || id === "boss" && S.done.l2 || id === "sq1" && S.done.l1 || id === "sq2" && S.done.sq1;
+  const SKILL = (id) => {
+    const L = LESSONS[id];
+    if (L.side) return id === "sq1" ? "Side quest \xB7 Measuring length" : "Side quest \xB7 Perimeter, area and honeycomb puzzles";
+    const ep = EP(L.ep);
+    if (L.boss) return "Boss \xB7 ".concat(ep.n, ": mixed review");
+    if (id === "l2") return { A: "Doubles and near doubles", B: "Jumping by tens", C: "Skip counting and turn-around facts", D: "Fact families" }[BAND(S.rung.n)];
+    const s = ep.strand;
+    return "".concat(SNAME[s], " \xB7 ").concat(LAD[s][S.rung[s]].n);
+  };
+  const tagS = (s) => (it) => (it.s = it.s || s, it);
+  const placed = (s) => s === "n" || s === "g" ? S.scanned : !!(S.placed && S.placed[s]);
+  FACTS.forEach((f) => {
+    if (!f.q) f.ep = "tide";
+  });
+  FACTS.push(
+    { id: "gh1", ep: "gh", i: "anem", t: "Food from sunlight", x: "Plants make their own food from sunlight, water and air. It is called photosynthesis." },
+    { id: "gh2", ep: "gh", i: "anem", t: "Plants make oxygen", x: "When plants make food, they give off oxygen, the gas we breathe." },
+    { id: "gh3", ep: "gh", i: "anem", t: "Speedy bamboo", x: "Some kinds of bamboo can grow almost a meter in one day." },
+    { id: "gh4", ep: "gh", i: "anem", t: "Secret fruit", x: "To a botanist, a tomato is a fruit, because it grows from a flower and holds seeds." },
+    { id: "ws1", ep: "ws", i: "wave", t: "Clouds are water", x: "Clouds are made of tiny drops of water or bits of ice floating in the air." },
+    { id: "ws2", ep: "ws", i: "wave", t: "Hotter than the Sun", x: "A lightning bolt heats the air around it to about five times hotter than the Sun's surface." },
+    { id: "ws3", ep: "ws", i: "wave", t: "Why wind blows", x: "Wind is air moving from places of high air pressure to places of low air pressure." },
+    { id: "ws4", ep: "ws", i: "wave", t: "Measuring rain", x: "A rain gauge collects rain so scientists can measure how deep it would be on flat ground." },
+    { id: "lp1", ep: "lp", i: "gear", t: "Push down to go up", x: "A rocket pushes hot gas down out of its engines, and that push sends the rocket up." },
+    { id: "lp2", ep: "lp", i: "gear", t: "Escape speed", x: "To escape Earth completely, a spacecraft needs to go about 11 kilometers every second." },
+    { id: "lp3", ep: "lp", i: "gear", t: "A giant rocket", x: "The Saturn V rocket that carried astronauts to the Moon was about 110 meters tall." },
+    { id: "mb1", ep: "mb", i: "moon", t: "Lighter on the Moon", x: "On the Moon you would weigh only about one sixth as much as on Earth." },
+    { id: "mb2", ep: "mb", i: "moon", t: "Footprints that last", x: "The Moon has no wind or rain, so astronaut footprints there could last for millions of years." },
+    { id: "mb3", ep: "mb", i: "moon", t: "A very long day", x: "From one sunrise to the next on the Moon takes about 29 and a half Earth days." },
+    { id: "mb4", ep: "mb", i: "moon", t: "How far away", x: "The Moon is about 384,000 kilometers from Earth." },
+    { id: "ab1", ep: "ab", i: "barn", t: "Between Mars and Jupiter", x: "Most asteroids orbit the Sun in a belt between Mars and Jupiter." },
+    { id: "ab2", ep: "ab", i: "barn", t: "A dwarf planet", x: "Ceres, the biggest object in the asteroid belt, is a dwarf planet." },
+    { id: "ab3", ep: "ab", i: "barn", t: "Lots of room", x: "Asteroids are very far apart. Spacecraft have flown through the belt without hitting a single one." },
+    { id: "ab4", ep: "ab", i: "barn", t: "Real Science Link: metal worlds", x: "Our crystal is made up, but some real asteroids, like Psyche, seem to be rich in metal." },
+    { id: "ss1", ep: "ss", i: "dust", t: "Solar flares", x: "Solar flares are huge bursts of energy from the surface of the Sun." },
+    { id: "ss2", ep: "ss", i: "dust", t: "Northern lights", x: "Auroras glow when particles from the Sun crash into gases high in Earth's atmosphere." },
+    { id: "ss3", ep: "ss", i: "dust", t: "Earth has a shield", x: "Earth's magnetic field protects us from most of the particles the Sun throws out." },
+    { id: "ss4", ep: "ss", i: "dust", t: "Eight-minute sunshine", x: "Sunlight takes about 8 minutes to travel from the Sun to Earth." },
+    { id: "eu1", ep: "eu", i: "wave", t: "An ocean under ice", x: "Europa, one of Jupiter's moons, has a thick shell of ice over a salty ocean." },
+    { id: "eu2", ep: "eu", i: "wave", t: "More water than Earth", x: "Scientists think Europa's ocean may hold about twice as much water as all of Earth's oceans." },
+    { id: "eu3", ep: "eu", i: "moon", t: "Very, very cold", x: "Europa's icy surface is about 160 degrees below zero Celsius." },
+    { id: "eu4", ep: "eu", i: "anem", t: "Real Science Link: looking for life", x: "Our glowing microbes are made up, but Europa's ocean is one of the best places scientists hope to search for life." }
+  );
+  const BF = (lines, cast) => lines.map((l, i) => Object.assign(i === 0 ? { cast: cast || ["ping", "leah", "juno"] } : {}, typeof l === "string" ? { who: "leah", t: l } : l));
+  Object.assign(SCENES, {
+    mA1: BF([{ who: "ping", ex: { ping: "happy" }, t: "Measuring time! I measured Bruce from the 3 on the ruler and told him he was 9 feet tall." }, "Always line things up at the start. To compare, put both ends together and see which one sticks out further.", "With a ruler, line the end up with 0 and read the number where it stops.", { who: "juno", t: "Zero first, then read the end. Got it!" }]),
+    mA2: BF(["On a clock, the short hand points to the hour and the long hand points to the minutes.", { who: "leah", board: { k: "note", eq: "Quarter 25\xA2 \xB7 Dime 10\xA2 \xB7 Nickel 5\xA2 \xB7 Penny 1\xA2" }, t: "For coins, count the biggest ones first. Quarters, then dimes, nickels and pennies." }, { who: "ping", ex: { ping: "proud" }, board: null, t: "Biggest first. Like penguins at a buffet." }]),
+    mB1: BF(["Pick the right unit before you measure. Millimeters and centimeters for small things, meters for hoses and rooms, kilometers for long trips.", { who: "leah", board: { k: "note", eq: "Each number on a clock = 5 minutes" }, t: "And on a clock, every number the long hand passes is 5 more minutes. Count by fives." }, { who: "juno", board: null, t: "So the long hand on the 4 means 20 minutes!" }]),
+    mB2: BF([{ who: "leah", board: { k: "note", eq: "1:40 \u2192 2:00 is 20 min \xB7 2:00 \u2192 2:15 is 15 min \xB7 total 35" }, t: "For time until something, jump to the next hour first, then add the rest." }, "For money, count the bills first, then the coins.", { who: "ping", ex: { ping: "happy" }, board: null, t: "Jump, then add. My two favorite verbs." }]),
+    mC1: BF([{ who: "leah", board: { k: "note", eq: "Lines go 0, 50, 100... so each line is 50" }, t: "Every measuring tool has a scale. Before you read it, find out how much each little line is worth." }, "Beakers measure milliliters, scales measure grams, thermometers measure degrees. Same trick for all of them.", { who: "bruce", board: null, t: "Find... the... step... first." }], ["ping", "leah", "bruce"]),
+    mC2: BF([{ who: "leah", board: { k: "note", eq: "1 m = 100 cm \xB7 1 kg = 1000 g \xB7 1 hour = 60 min" }, t: "To convert, remember how many small units fit in one big one, then multiply." }, "Calendars work like number lines. Count the jumps from one date to the next.", { who: "juno", board: null, t: "3 meters is 3 groups of 100 centimeters. 300!" }]),
+    dA1: BF([{ who: "bruce", t: "I... count... in... fives. Four... lines... and... a... slash." }, { who: "leah", board: { k: "note", eq: "|||| = 5" }, t: "Tally marks bundle by fives, so you can count 5, 10, 15, then the extras." }, { who: "ping", ex: { ping: "proud" }, board: null, t: "Bundles again! Everything good comes in bundles." }], ["ping", "leah", "bruce"]),
+    dA2: BF(["In a picture graph, each picture stands for something counted. The longest row has the most.", "A bar graph does the same job with bars. You can even build one yourself.", { who: "juno", t: "Pictures for counting, bars for comparing!" }]),
+    dB1: BF([{ who: "leah", t: "To read a bar graph, go from the top of a bar straight across to the numbers on the side." }, "To compare two bars, read both and subtract.", { who: "ping", ex: { ping: "happy" }, t: "Across, then subtract. Easy as penguin pie." }]),
+    dB2: BF([{ who: "leah", board: { k: "note", eq: "Key: each sun = 5 days" }, t: "Always check the key! If each picture means 5, then 3 pictures means 15." }, { who: "juno", board: null, t: "And half a picture is half as much!" }]),
+    dC1: BF(["A line plot puts an \xD7 over a number line for every measurement. The tallest stack is the most common.", "A line graph shows change over time. Going up means rising, going down means falling.", { who: "ping", ex: { ping: "surprised" }, t: "So the line is basically a mountain made of data." }]),
+    dC2: BF([{ who: "leah", board: { k: "note", eq: "Range = biggest \u2212 smallest \xB7 Mean = total \xF7 how many" }, t: "The range tells you how spread out data is: biggest minus smallest." }, "The mean is a fair share: add everything up, then divide by how many there are.", { who: "juno", board: null, t: "Like sharing snacks evenly with the crew!" }]),
+    pA1: BF(["To continue a pattern, find the part that repeats. Then just keep going.", { who: "juno", t: "Circle, square, circle, square. The repeating part is circle-square!" }, { who: "ping", ex: { ping: "happy" }, t: "Beep, boop, beep, boop. I am also a pattern." }]),
+    pA2: BF(["Some patterns grow. Look at how much they grow each step.", { who: "leah", board: { k: "note", eq: "5, 10, 15, 20..." }, t: "Skip counting is a growing pattern too: same jump every time." }, { who: "juno", board: null, t: "And even numbers always end in 0, 2, 4, 6 or 8." }]),
+    pB1: BF([{ who: "leah", board: { k: "note", eq: "In 3 \u2192 Out 8 \xB7 In 5 \u2192 Out 10 \xB7 Rule: + 5" }, t: "A rule machine does the same thing to every number. Compare what goes in with what comes out." }, { who: "ping", ex: { ping: "proud" }, board: null, t: "I am a rule machine. My rule: add fun." }]),
+    pB2: BF(["Watch how a shape turns or changes each step. It turns the same amount every time.", "Times tables have patterns too. The 5s always end in 0 or 5.", { who: "juno", t: "And the 10s always end in 0!" }]),
+    pC1: BF([{ who: "leah", board: { k: "note", eq: "In 4 \u2192 \xD7 2 \u2192 8 \u2192 + 1 \u2192 Out 9" }, t: "Some rules have two steps. Try doubling first, then adding." }, "In a number grid, the rows can follow one rule and the columns another.", { who: "ping", ex: { ping: "surprised" }, board: null, t: "Two rules at once? My circuits love a challenge." }]),
+    pC2: BF(["Some patterns double each step: 1, 2, 4, 8, 16. They grow very fast.", "Others add the two numbers before: 1, 1, 2, 3, 5, 8. Sunflowers grow this way.", { who: "juno", t: "Nature does math!" }]),
+    gA1: BF(["Count a shape's sides and corners to name it. Three is a triangle, four is a quadrilateral, five is a pentagon, six is a hexagon.", { who: "ping", ex: { ping: "happy" }, t: "And zero corners is a circle. Or a very round penguin." }]),
+    gA2: BF(["A shape has mirror symmetry if one half is a perfect reflection of the other.", { who: "juno", t: "Like a butterfly. Or a sea star!" }]),
+    gB1: BF(["3D shapes have faces, edges and corners. A cube has 6 square faces.", "On a grid, count squares right first, then up.", { who: "ping", ex: { ping: "happy" }, t: "Right, then up. Like my antenna." }]),
+    gB2: BF([{ who: "leah", board: { k: "note", eq: "Perimeter = add up every side" }, t: "Perimeter is the distance all the way around. Add up every side." }, { who: "juno", board: null, t: "Like fencing a garden!" }]),
+    gC1: BF([{ who: "leah", board: { k: "arr", r: 3, c: 5, eq: "3 rows \xD7 5 = 15 squares" }, t: "Area is how many squares cover a shape. For a rectangle, it's rows times columns." }, { who: "juno", board: null, t: "Area is multiplication you can see!" }]),
+    gC2: BF(["A right angle is a perfect square corner. Squares and rectangles have four of them.", "To find the area of an L-shape, split it into two rectangles and add them.", { who: "ping", ex: { ping: "proud" }, t: "Split and add. Snow problem." }])
+  });
+  SCENES.note = [];
+  Object.assign(SCENES, {
+    gh_in: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", t: "Welcome to the Greenhouse. If we're flying to space, we need food that grows on the way." }, { who: "juno", t: "So we're measuring plants, counting seeds and watering everything exactly right." }, { who: "ping", ex: { ping: "happy" }, t: "Watering! I'll do it. I have a hose attachment. I think." }, { who: "ping", ex: { ping: "ouch" }, t: "That was the fire extinguisher. The tomatoes look very surprised." }, { who: "bruce", t: "Measure... twice... water... once." }],
+    gh_mid: [{ cast: ["ping", "juno", "leah"], who: "juno", t: "Time for a seed run to the supply depot. Bring exact change!" }, { who: "rex", comm: true, t: "Rex Rounder here, running the depot today! Everything costs ABOUT two dollars. Close enough!" }, { who: "leah", t: "Exact change, Rex. We're counting every coin." }, { who: "ping", ex: { ping: "proud" }, t: "I'll guard the wallet. My pocket is a flipper, so... no promises." }],
+    gh_bin: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", ex: { ping: "worried" }, t: "Heatwave! The greenhouse is heating up fast. The vents, water and shade all need exact settings." }, { who: "juno", t: "If we get it wrong, the seedlings wilt before launch!" }, { who: "ping", ex: { ping: "worried" }, t: "Okay, partner. Every right answer cools things down. Let's go." }],
+    gh_bend: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", ex: { ping: "happy" }, t: "The plants made it! Every seedling is packed for the voyage." }, { who: "bruce", t: "I... named... the... tomato... Kevin." }, { who: "ping", ex: { ping: "proud" }, t: "Next stop: the Weather Station. We need to pick a launch day." }],
+    ws_in: [{ cast: ["ping", "leah", "juno"], who: "leah", t: "This is the Weather Station. A rocket can't launch in just any weather. We need data." }, { who: "juno", t: "Rain gauges, thermometers, wind vanes... and a lot of charts!" }, { who: "ping", ex: { ping: "surprised" }, t: "I've never seen a cloud up close. Do they taste like marshmallows? Asking for science." }],
+    ws_mid: [{ cast: ["ping", "juno", "leah"], who: "rex", comm: true, t: "Rex here! I've made a forecast chart. It says: weather. Probably. About." }, { who: "leah", t: "Thank you, Rex. We'll read the real charts ourselves." }, { who: "juno", t: "Graphs only help if you read them carefully." }],
+    ws_bin: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", ex: { ping: "worried" }, t: "A storm front is coming. We have to read the data and lock in the launch window before it arrives." }, { who: "ping", ex: { ping: "worried" }, t: "Graphs, don't fail me now." }],
+    ws_bend: [{ cast: ["ping", "leah", "juno", "bruce"], who: "juno", ex: { ping: "happy" }, t: "Launch window locked! Clear skies, light wind, three days from now." }, { who: "rex", comm: true, t: "My forecast said that too. Roughly. In spirit." }, { who: "ping", ex: { ping: "proud" }, t: "Next stop: the Launch Pad. Running feelings.exe... Result: NERVOUS. And EXCITED." }],
+    lp_in: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", t: "This is it. The Launch Pad. Field Station Zero was always meant to fly." }, { who: "juno", t: "We need to load the fuel cells, check every system, and count down perfectly." }, { who: "ping", ex: { ping: "surprised" }, t: "Wait. The station is the ship? I live in a spaceship? Why did nobody tell the penguin?" }, { who: "bruce", t: "We... told... you... Tuesday." }],
+    lp_mid: [{ cast: ["ping", "leah", "juno"], who: "leah", t: "Systems check time. The launch panel is locked with a number puzzle." }, { who: "rex", comm: true, t: "Rex here. I'd just press all the buttons. About half of them should work." }, { who: "ping", ex: { ping: "proud" }, t: "We'll solve it properly. Penguins are excellent at puzzles. We're mostly brain and fluff." }],
+    lp_bin: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", ex: { ping: "worried" }, t: "The launch window is open, but only for a few minutes. Final checks, crew!" }, { who: "ping", ex: { ping: "worried" }, t: "T-minus ten. Let's not round anything." }],
+    lp_bend: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", ex: { ping: "happy" }, t: "3... 2... 1... Liftoff! Field Station Zero is flying!" }, { who: "juno", t: "Look out the window! Earth is getting smaller and smaller." }, { who: "ping", ex: { ping: "proud" }, t: "Running feelings.exe... Result: AMAZED. Goodbye, tide pools. Goodbye, Gerald's cousins." }, { who: "leah", t: "With all the engine parts we've earned, we can install the Launch Thrusters. Next stop: the Moon." }],
+    mb_in: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", t: "Welcome to the Moon! We need to build habitat domes out of shaped panels." }, { who: "juno", t: "Squares, triangles, hexagons... every panel has to fit perfectly or air leaks out." }, { who: "ping", ex: { ping: "happy" }, t: "I weigh one sixth as much here. Watch this jump. Wheeee!" }, { who: "bruce", t: "He... is... still... going... up." }],
+    mb_mid: [{ cast: ["ping", "juno", "leah"], who: "leah", t: "Airlock drill. Each door has a number lock, and only the right number opens it." }, { who: "rex", comm: true, t: "Rex here, in orbit! Just try numbers until one works. That's about how I do it." }, { who: "juno", t: "Or we could read the rule. Much faster." }],
+    mb_bin: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", ex: { ping: "worried" }, t: "Meteor shower incoming! We need to patch the dome panels fast." }, { who: "ping", ex: { ping: "worried" }, t: "Tiny space rocks. Big trouble. Let's measure everything." }],
+    mb_bend: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", ex: { ping: "happy" }, t: "The domes held! Not a single leak." }, { who: "juno", t: "And with those engine parts, we can install the Ion Drive. The whole solar system is opening up!" }, { who: "ping", ex: { ping: "proud" }, t: "Next stop: the Asteroid Belt. I've always wanted a rock collection." }],
+    ab_in: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", t: "The Asteroid Belt! Millions of rocks between Mars and Jupiter. We're here to collect samples." }, { who: "juno", t: "Every sample gets counted, weighed and logged." }, { who: "ping", ex: { ping: "happy" }, t: "Sample one: a rock. Sample two: a different rock. Science is going great." }],
+    ab_mid: [{ cast: ["ping", "leah", "juno"], who: "leah", ex: { ping: "surprised" }, t: "Crew! Look at this. A crystal that glows teal. I've never seen anything like it." }, { who: "ping", ex: { ping: "proud" }, t: "I'm naming it Pingonite." }, { who: "juno", t: "We are NOT calling it Pingonite." }, { who: "rex", comm: true, t: "Rex here. It's ABOUT a crystal. I'll call it Roundite." }],
+    ab_bin: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", ex: { ping: "worried" }, t: "The rocks are drifting closer together. We need exact numbers to steer through." }, { who: "ping", ex: { ping: "worried" }, t: "Steering by math. Let's do this." }],
+    ab_bend: [{ cast: ["ping", "leah", "juno", "bruce"], who: "juno", ex: { ping: "happy" }, t: "We made it through the belt with every sample safe!" }, { who: "leah", t: "And the crystal is officially named... Summerite. Sorry, Ping." }, { who: "ping", ex: { ping: "ouch" }, t: "Running feelings.exe... Result: ROBBED. But fine." }],
+    ss_in: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", ex: { ping: "surprised" }, t: "Uh oh. The Sun is getting active. Solar flares are bursting off its surface." }, { who: "juno", t: "Flares come in patterns. If we can spot the pattern, we can predict the next one." }, { who: "ping", ex: { ping: "worried" }, t: "Patterns I can do. Flares I would rather not." }],
+    ss_mid: [{ cast: ["ping", "juno", "leah"], who: "leah", t: "Time to build the shield. It's a honeycomb lattice, and every cell has to be exactly right." }, { who: "rex", comm: true, t: "Rex here. My shield is made of tinfoil. About the same thing, right?" }, { who: "juno", t: "Not even close, Rex." }],
+    ss_bin: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", ex: { ping: "worried" }, t: "Here it comes! The biggest flare yet. Keep the shields powered by predicting each wave." }, { who: "ping", ex: { ping: "worried" }, t: "Hold on to your feathers." }],
+    ss_bend: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", ex: { ping: "happy" }, t: "We rode it out! Shields held at full power." }, { who: "juno", t: "And look: the flare made an aurora around the ship!" }, { who: "ping", ex: { ping: "proud" }, t: "Beautiful. Next stop: Europa, Jupiter's ice moon." }],
+    eu_in: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", t: "Europa. Under all that ice is an ocean bigger than all of Earth's oceans put together." }, { who: "juno", t: "We have to drill down and measure everything: temperature, depth and pressure." }, { who: "ping", ex: { ping: "happy" }, t: "Ice? Finally, a penguin's natural habitat. I feel right at home." }, { who: "bruce", t: "It's... minus... one... hundred... sixty... degrees." }, { who: "ping", ex: { ping: "surprised" }, t: "I take it back. I feel right at freezer." }],
+    eu_mid: [{ cast: ["ping", "juno", "leah"], who: "leah", ex: { ping: "surprised" }, t: "The drill camera is picking up something in the water. Tiny dots. They're moving!" }, { who: "juno", t: "Are those... alive?" }, { who: "rex", comm: true, t: "Rex here! Probably dust. About 90 percent sure. Maybe 50." }],
+    eu_bin: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", ex: { ping: "worried" }, t: "The drill is starting to freeze! We need exact readings to keep it warm long enough for a sample." }, { who: "ping", ex: { ping: "worried" }, t: "Don't freeze, little drill." }],
+    eu_bend: [{ cast: ["ping", "leah", "juno", "bruce"], who: "leah", ex: { ping: "happy" }, t: "We have a sample. They're alive. Tiny glowing microbes from another world." }, { who: "juno", t: "We're not alone in the universe!" }, { who: "ping", ex: { ping: "proud" }, t: "Running feelings.exe... Result: WONDER. I didn't even know I had that one." }, { who: "leah", t: "We'll need the Fold Drive to go further. Deep space is waiting." }],
+    calib: [{ cast: ["ping", "leah"], who: "ping", ex: { ping: "happy" }, t: "New skills ahead! Quick calibration so I know where to start. Just a few questions." }]
+  });
+  const unlocked = (id) => {
+    if (id === "sq1") return S.set.unlockAll || !!S.done.l1;
+    if (id === "sq2") return S.set.unlockAll || !!S.done.sq1;
+    const L = LESSONS[id];
+    const ep = EPS[L.ei];
+    if (!epOpen2(ep)) return false;
+    return S.set.unlockAll || L.k === 0 || !!S.done[LIDS(ep)[L.k - 1]];
+  };
   const sqAvail = () => unlocked("sq1") && !S.done.sq2;
   const PLACES = [
-    { id: "tide", n: "Tide Pools", w: "Earth", open: true, t: "Ping wakes up, meets a crab named Gerald, and the crew races a storm." },
-    { id: "green", n: "Greenhouse", w: "Earth", lock: "Finish the Tide Pools. Coming in the next build.", t: "Grow food for the voyage. Measuring, liquid volume, and a trip to the supply depot." },
-    { id: "weather", n: "Weather Station", w: "Earth", lock: "Finish the Greenhouse. Coming in a later build.", t: "Read the charts to pick the perfect launch day." },
-    { id: "launch", n: "Launch Pad", w: "Earth", lock: "Finish the Weather Station. Coming in a later build.", t: "Load the fuel, count down, and leave Earth behind." },
-    { id: "moon", n: "Moon Base", w: "Space", lock: "Needs Launch Thrusters (16 engine parts).", t: "Build habitat domes out of shapes, with a view of home." },
-    { id: "belt", n: "Asteroid Belt", w: "Space", lock: "Needs the Ion Drive.", t: "Leah finds a crystal no one has ever seen before." },
-    { id: "europa", n: "Europa", w: "Space", lock: "Needs the Ion Drive.", t: "Something is alive under the ice." },
-    { id: "deep", n: "Deep Space", w: "Space", lock: "Needs the Fold Drive.", t: "Something out here is speaking in numbers..." }
+    { id: "tide", ep: "tide", n: "Tide Pools", w: "Earth", t: "Ping wakes up, meets a crab named Gerald, and the crew races a storm." },
+    { id: "green", ep: "gh", n: "Greenhouse", w: "Earth", t: "Grow food for the voyage: measuring, liquid volume, time and a trip to the supply depot." },
+    { id: "weather", ep: "ws", n: "Weather Station", w: "Earth", t: "Read the charts and graphs to pick the perfect launch day." },
+    { id: "launch", ep: "lp", n: "Launch Pad", w: "Earth", t: "Load the fuel, solve the launch panel, count down and leave Earth behind." },
+    { id: "moon", ep: "mb", n: "Moon Base", w: "Space", t: "Build habitat domes out of shapes, with a view of home." },
+    { id: "belt", ep: "ab", n: "Asteroid Belt", w: "Space", t: "Collect rock samples and find a crystal no one has ever seen before." },
+    { id: "storm", ep: "ss", n: "Solar Storm", w: "Space", t: "Spot the patterns in the flares and keep the shields up." },
+    { id: "europa", ep: "eu", n: "Europa", w: "Space", t: "Drill through the ice. Something is alive down there." },
+    { id: "deep", n: "Deep Space", w: "Space", lock: "Needs the Fold Drive. Coming in the next build.", t: "Something out here is speaking in numbers..." }
   ];
-  const ENGINE_NEED = 16;
+  const pOpen = (p) => p.ep ? epOpen2(EP(p.ep)) : false;
+  const pLock = (p) => {
+    if (!p.ep) return p.lock;
+    const ep = EP(p.ep), i = EPS.indexOf(ep), prev = EPS[i - 1];
+    if (!S.done[LIDS(prev)[2]]) return "Finish ".concat(prev.n, " first (beat its boss).");
+    return "Needs the ".concat(ENG[(ep.needEng || 1) - 1].n, " (").concat(ENG[(ep.needEng || 1) - 1].need, " engine parts).");
+  };
   const REX_OK = ['Fine, fine. But "about 10" has a nicer ring to it!', "Exact? Show-off.", "My calculator only has one button. It says ABOUT.", "Hmm. That number looks suspiciously correct."];
   const REX_NO = ["See? Close enough is fine! ...Wait, why are my boots wet?", "Ha! Now you're thinking like a Rounder!"];
-  const lname = (id) => id === "l2" ? L2NAMES[BAND(S.rung.n)] : LESSONS[id].name;
   let CUR = "home", cleanup = null;
   let tTimer;
   let leaveArmed = 0;
@@ -2176,7 +2933,7 @@ var _a, _b, _c, _d, _e;
   let typeT = null;
   let scanTimer = null;
   let RUN = null;
-  const INTRO = { tf: ["leah", "normal", "Tap crabs from the rocks to fill the tray. When the tray is full, find the total."], nl: ["ping", "happy", "Tap the number line to aim the tide buoy. Use the arrows to fine-tune, then launch."], fix: ["ping", "proud", "I checked my work twice. Okay, once. Okay, I didn't check it."], bal: ["bruce", "normal", "Pick... how... many... to... add."], bub: ["ping", "happy", "Pop the right bubble before it floats away!"], pad: ["juno", "normal", "Type your answer on the keypad, then press Go."], choice: ["leah", "normal", "Pick the answer."], arr: ["leah", "normal", "Use the buttons to build the array, then press Build it."], ord: ["juno", "normal", "Tap them in order. The first one you tap goes first."], ruler: ["bruce", "normal", "Measure... carefully... where... does... it... start?"], sym: ["leah", "normal", "Tap squares on the right side to mirror the left side. Then press Check."], pos: ["ping", "happy", "Tap the square where I should end up!"], honey: ["leah", "normal", "Tap a stone with a question mark, type its number, press Go."] };
+  const INTRO = { tf: ["leah", "normal", "Tap crabs from the rocks to fill the tray. When the tray is full, find the total."], nl: ["ping", "happy", "Tap the number line to aim the tide buoy. Use the arrows to fine-tune, then launch."], fix: ["ping", "proud", "I checked my work twice. Okay, once. Okay, I didn't check it."], bal: ["bruce", "normal", "Pick... how... many... to... add."], bub: ["ping", "happy", "Pop the right bubble before it floats away!"], pad: ["juno", "normal", "Type your answer on the keypad, then press Go."], choice: ["leah", "normal", "Pick the answer."], arr: ["leah", "normal", "Use the buttons to build the array, then press Build it."], ord: ["juno", "normal", "Tap them in order. The first one you tap goes first."], ruler: ["bruce", "normal", "Measure... carefully... where... does... it... start?"], bars: ["bruce", "normal", "Raise... each... bar... to... match... the... table."], ken: ["leah", "normal", "Tap a square, then tap a number. Press Check when the grid is full."], gates: ["ping", "happy", "Read the rule on the door, then pick the number that fits."], maze: ["ping", "happy", "Pick a tunnel at each fork. Watch your number change!"], sym: ["leah", "normal", "Tap squares on the right side to mirror the left side. Then press Check."], pos: ["ping", "happy", "Tap the square where I should end up!"], honey: ["leah", "normal", "Tap a stone with a question mark, type its number, press Go."] };
   const choiceBtns = (vals, cls = "") => vals.map((v) => '<button class="choice '.concat(cls, '" data-v="').concat(esc(v), '">').concat(esc(v), "</button>")).join("");
   const keypad = () => '<div class="keys">'.concat([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => '<button class="choice" data-k="'.concat(n, '">').concat(n, "</button>")).join(""), '<button class="choice" data-k="del" aria-label="Delete">\u232B</button><button class="choice" data-k="0">0</button><button class="choice go" data-k="go">Go</button></div>');
   const PZ = {};
@@ -2535,7 +3292,7 @@ var _a, _b, _c, _d, _e;
         }
         return;
       }
-      if (v.length < 3) {
+      if (v.length < 4) {
         v += key;
         sfx.click();
         out();
@@ -2805,6 +3562,185 @@ var _a, _b, _c, _d, _e;
     });
   };
   ((_b = (_a = window.claude) == null ? void 0 : _a.hot) == null ? void 0 : _b.ready) ? window.claude.hot.ready(start2) : start2((_e = (_d = (_c = window.claude) == null ? void 0 : _c.hot) == null ? void 0 : _d.data) != null ? _e : {});
+  PZ.choice = (it, el) => {
+    newTarget2();
+    let done = false;
+    const isW = typeof it.ans === "string" && !it.optFig;
+    el.innerHTML = '<div class="pz"><p class="q">'.concat(it.q, '</p><div class="chwrap">').concat(it.fig ? '<div class="figbox">'.concat(it.fig, "</div>") : "", '<div class="choices').concat(isW ? " words" : "").concat(it.optFig ? " pics" : "", '">').concat(it.opts.map((v) => '<button class="choice" data-v="'.concat(esc(v), '" aria-label="').concat(it.optFig ? "Option" : esc(v), '">').concat(it.optFig ? it.optFig(v) : esc(v), "</button>")).join(""), "</div></div></div>");
+    $$(".choices .choice", el).forEach((ch) => ch.onclick = () => {
+      if (done) return;
+      const ok = String(it.ans) === ch.dataset.v;
+      judge2(ok, it);
+      if (RUN && RUN.scan) {
+        done = true;
+        return;
+      }
+      if (ok) {
+        done = true;
+        ch.classList.add("yes");
+        $$(".choices .choice", el).forEach((x) => x.disabled = true);
+        itemDone2(it.ok);
+      } else {
+        ch.classList.add("no");
+        ch.disabled = true;
+        wrong2(it, it.hint || "Not quite. Try another one!");
+      }
+    });
+  };
+  PZ.bars = (it, el) => {
+    newTarget2();
+    const v = it.items.map(() => 0);
+    let done = false;
+    const draw = () => {
+      $("#bb").innerHTML = it.items.map((x, i) => '<div class="bcol"><div class="btrack"><i style="height:'.concat(100 * v[i] / it.max, '%"></i></div><b>').concat(v[i], "</b><span>").concat(x.l, '</span><div class="bpm"><button class="btn alt sm" data-i="').concat(i, '" data-d="-1" aria-label="Lower ').concat(x.l, '">\u2212</button><button class="btn alt sm" data-i="').concat(i, '" data-d="1" aria-label="Raise ').concat(x.l, '">+</button></div></div>')).join("");
+      $$("#bb [data-d]").forEach((b) => b.onclick = () => {
+        if (done) return;
+        const i = +b.dataset.i;
+        v[i] = Math.max(0, Math.min(it.max, v[i] + +b.dataset.d));
+        sfx.click();
+        draw();
+      });
+    };
+    el.innerHTML = '<div class="pz"><p class="q">'.concat(it.q, '</p><div class="chwrap"><div class="figbox">').concat(FIG.table(["Creature", "Count"], it.items.map((x) => [x.l, x.v])), '</div><div class="bbuild" id="bb"></div></div><div class="row"><button class="btn" id="bgo">Check</button></div></div>');
+    draw();
+    $("#bgo").onclick = () => {
+      if (done) return;
+      const ok = it.items.every((x, i) => v[i] === x.v);
+      judge2(ok, it);
+      if (ok) {
+        done = true;
+        itemDone2(it.ok, "bruce");
+      } else wrong2(it, "At least one bar doesn't match the table yet. Check each one.");
+    };
+  };
+  PZ.ken = (it, el) => {
+    newTarget2();
+    const n = it.n, g = [...Array(n)].map(() => Array(n).fill(0));
+    let sel = [0, 0], done = false;
+    const cageOf = (i, j) => it.cages[it.cid[i][j]];
+    const draw = () => {
+      let h = '<div class="ken" style="grid-template-columns:repeat('.concat(n, ',minmax(0,1fr))">');
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const c = it.cid[i][j], cg = it.cages[c], first = cg.cells[0][0] === i && cg.cells[0][1] === j;
+        const bt = i === 0 || it.cid[i - 1][j] !== c, bl = j === 0 || it.cid[i][j - 1] !== c, bb = i === n - 1 || it.cid[i + 1][j] !== c, br = j === n - 1 || it.cid[i][j + 1] !== c;
+        h += '<button class="kc'.concat(sel[0] === i && sel[1] === j ? " sel" : "", '" data-c="').concat(i, ",").concat(j, '" style="border-top-width:').concat(bt ? 4 : 1, "px;border-left-width:").concat(bl ? 4 : 1, "px;border-bottom-width:").concat(bb ? 4 : 1, "px;border-right-width:").concat(br ? 4 : 1, 'px" aria-label="Row ').concat(i + 1, " column ").concat(j + 1, '">').concat(first ? "<small>".concat(cg.t).concat(cg.op, "</small>") : "", "<b>").concat(g[i][j] || "", "</b></button>");
+      }
+      h += "</div>";
+      $("#kg").innerHTML = h;
+      $$("#kg .kc").forEach((b) => b.onclick = () => {
+        sel = b.dataset.c.split(",").map(Number);
+        sfx.click();
+        draw();
+      });
+    };
+    el.innerHTML = '<div class="pz"><p class="q">'.concat(it.q, '</p><div class="padwrap"><div id="kg" class="kgw"></div><div class="kkeys">').concat([...Array(n)].map((_, i) => '<button class="choice" data-k="'.concat(i + 1, '">').concat(i + 1, "</button>")).join(""), '<button class="choice" data-k="0" aria-label="Clear">\u232B</button><button class="btn" id="kgo">Check</button></div></div></div>');
+    draw();
+    $$(".kkeys [data-k]", el).forEach((b) => b.onclick = () => {
+      if (done) return;
+      g[sel[0]][sel[1]] = +b.dataset.k;
+      sfx.click();
+      if (b.dataset.k !== "0") {
+        let [i, j] = sel;
+        j++;
+        if (j >= n) {
+          j = 0;
+          i = (i + 1) % n;
+        }
+        sel = [i, j];
+      }
+      draw();
+    });
+    $("#kgo").onclick = () => {
+      if (done) return;
+      const full = g.every((r) => r.every((x) => x));
+      if (!full) {
+        fbSet2("leah", "normal", "Fill every square first, then check.");
+        return;
+      }
+      let ok = true;
+      for (let i = 0; i < n; i++) {
+        if (new Set(g[i]).size < n) ok = false;
+        if (new Set(g.map((r) => r[i])).size < n) ok = false;
+      }
+      it.cages.forEach((c) => {
+        const vs = c.cells.map(([a, b]) => g[a][b]);
+        const val = c.cells.length === 1 ? vs[0] : c.op === "+" ? vs[0] + vs[1] : c.op === "\u2212" ? Math.abs(vs[0] - vs[1]) : vs[0] * vs[1];
+        if (val !== c.t) ok = false;
+      });
+      judge2(ok, it);
+      if (ok) {
+        done = true;
+        itemDone2(it.ok, "leah");
+      } else wrong2(it, "Something doesn't fit. Check for repeats in each row and column, then check each outlined group.");
+    };
+  };
+  PZ.gates = (it, el) => {
+    newTarget2();
+    let k = 0, done = false;
+    const draw = () => {
+      const r = it.rounds[k];
+      el.innerHTML = '<div class="pz"><p class="q">'.concat(it.q, '</p><div class="gprog">').concat(it.rounds.map((_, i) => '<i class="'.concat(i < k ? "d" : i === k ? "c" : "", '"></i>')).join(""), '</div><p class="grule">Door ').concat(k + 1, ": open the number that is <b>").concat(r.rule, '</b>.</p><div class="doors">').concat(r.doors.map((v) => '<button class="door" data-v="'.concat(v, '"><span>').concat(v, "</span></button>")).join(""), "</div></div>");
+      $$(".door", el).forEach((b) => b.onclick = () => {
+        if (done) return;
+        const v = +b.dataset.v;
+        if (v === r.good) {
+          b.classList.add("open");
+          sfx.pop();
+          k++;
+          if (k >= it.rounds.length) {
+            done = true;
+            judge2(true, it);
+            setTimeout(() => itemDone2(it.ok, "juno"), 400);
+          } else {
+            fbSet2("ping", "happy", "Door open! Next airlock.");
+            setTimeout(draw, 500);
+          }
+        } else {
+          b.classList.remove("no");
+          void b.offsetWidth;
+          b.classList.add("no");
+          judge2(false, it);
+          wrong2(it, "".concat(v, " isn't ").concat(r.rule, ". Try another door."));
+        }
+      });
+    };
+    draw();
+  };
+  PZ.maze = (it, el) => {
+    newTarget2();
+    let path = [], done = false;
+    const ap = (v, o) => {
+      const n = +o.slice(1);
+      return o[0] === "+" ? v + n : o[0] === "\u2212" ? v - n : o[0] === "\xD7" ? v * n : v / n;
+    };
+    const cur = () => path.reduce((v, o, i) => ap(v, it.J[i][o]), it.start);
+    const draw = () => {
+      const k = path.length;
+      el.innerHTML = '<div class="pz"><p class="q">'.concat(it.q, '</p><div class="maze"><div class="mnode start">').concat(it.start, "</div>").concat(it.J.map((pair, i) => '<div class="mfork'.concat(i === k ? " now" : i < k ? " past" : "", '">').concat(pair.map((o, j) => '<button class="mt'.concat(i < k && path[i] === j ? " took" : "", '" data-j="').concat(j, '" ').concat(i !== k || done ? "disabled" : "", ">").concat(o, "</button>")).join(""), "</div>")).join(""), '<div class="mnode goal">').concat(it.target, '</div></div><p class="mval">Your number now: <b>').concat(cur(), "</b></p></div>");
+      $$(".mt", el).forEach((b) => b.onclick = () => {
+        path.push(+b.dataset.j);
+        sfx.click();
+        if (path.length === 3) {
+          const v = cur();
+          if (v === it.target) {
+            done = true;
+            judge2(true, it);
+            draw();
+            itemDone2(it.ok, "ping");
+          } else {
+            judge2(false, it);
+            draw();
+            wrong2(it, "Dead end: you reached ".concat(v, ", not ").concat(it.target, ". Back to the start!"));
+            setTimeout(() => {
+              path = [];
+              if (!done) draw();
+            }, 1400);
+          }
+        } else draw();
+      });
+    };
+    draw();
+  };
 }
 
 </script>
