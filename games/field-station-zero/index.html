@@ -538,6 +538,41 @@ td.n,th.n{text-align:right}
 @media(max-width:600px){.doors{gap:10px}.door{width:90px;height:140px}.door span{font-size:28px}.kkeys{grid-template-columns:repeat(3,60px)}}
 </style>
 <div id="toast" role="status"><div class="av" id="tAv"></div><div id="tTxt"></div></div>
+<style>
+/* roomier puzzle layout: center the puzzle and let it fill the screen */
+#pStage .pz,#scStage .pz{width:100%;max-width:1000px;margin:0 auto;align-items:stretch;justify-content:center;gap:clamp(16px,2.6vh,28px)}
+#pStage .q,#scStage .q{text-align:center;margin:0 auto;max-width:46ch;font-size:clamp(20px,2.7vw,27px)}
+#pStage .pz>*,#scStage .pz>*{max-width:100%}
+.chwrap,.padwrap,.arrwrap{justify-content:center;align-items:center;width:100%;gap:20px clamp(24px,4vw,56px)}
+.figbox{flex:1 1 320px;max-width:560px;padding:clamp(10px,2vw,22px)}
+.figbox svg{width:100%;max-height:min(380px,46vh)}
+.choices{justify-content:center}
+#pStage .choice,#scStage .choice{min-width:clamp(84px,10vw,120px);min-height:clamp(60px,8vh,78px);font-size:clamp(26px,3vw,34px)}
+#pStage .choices.words .choice,#scStage .choices.words .choice{font-size:clamp(19px,2.2vw,24px);padding:0 20px}
+#pStage .choices.pics .shp{width:clamp(46px,6vw,70px);height:clamp(46px,6vw,70px)}
+.keys{grid-template-columns:repeat(3,clamp(72px,8.5vw,96px));gap:clamp(10px,1.2vw,14px)}
+#pStage .keys .choice,#scStage .keys .choice{min-height:clamp(60px,7.5vh,74px);font-size:clamp(26px,2.8vw,32px)}
+.padout{font-size:clamp(44px,5vw,56px)}
+.ordpool,.ordrow,.doors,.maze,.bbuild,.row,.gprog{justify-content:center}
+.ordpool,.ordrow{width:100%}
+.kgw{width:min(440px,100%)}
+.grule,.mval{text-align:center}
+@media(max-width:600px){.figbox{flex-basis:100%}}
+#pStage .keys .choice,#scStage .keys .choice,#pStage .kkeys .choice,#scStage .kkeys .choice{min-width:0}
+.kkeys{grid-template-columns:repeat(3,clamp(64px,7.5vw,84px));gap:12px}
+.kkeys .choice{min-height:64px}
+.kkeys .btn{grid-column:1/-1}
+@media(min-width:760px){
+.door{width:150px;height:210px;border-radius:75px 75px 12px 12px}.door span{font-size:44px}.doors{gap:26px}
+.mnode{width:88px;height:88px;font-size:32px}.mt{min-width:96px;min-height:62px;font-size:27px}.mfork{gap:10px;padding:10px}.maze{gap:14px}
+.btrack{width:62px;height:240px;background-image:repeating-linear-gradient(to top,#ffffff26 0 1px,transparent 1px 24px)}.bcol b{font-size:22px}.bcol span{font-size:16px}.bbuild{gap:22px}
+.picto{font-size:20px;padding:16px 20px;gap:12px;min-width:320px}.picto svg{width:30px!important;height:30px!important}
+.ordt,.slot0{min-width:116px;min-height:100px;font-size:24px}
+.figbox .dtab,.figbox table{font-size:20px}
+.grule{font-size:22px}.mval{font-size:22px}
+}
+@media(min-width:760px){.kc small{font-size:16px!important}.kc b{font-size:34px}}
+</style>
 <script>
 var _a, _b, _c, _d, _e;
 {
