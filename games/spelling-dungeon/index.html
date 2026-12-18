@@ -104,6 +104,8 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-o
 .s{width:clamp(36px,3.6vw,58px);height:clamp(46px,7vh,72px);border-radius:12px;font:700 clamp(26px,4vh,42px) Fredoka,sans-serif;text-align:center;text-transform:lowercase;display:grid;place-items:center}
 .s.fix{background:var(--stone2);color:var(--ink)}
 input.s{background:var(--ink);color:#1d1b2e;border:4px solid var(--magic);padding:0}
+input.s.given{border-color:var(--gold);background:#fff3c4}
+#b-buy{background:#5a1f2a;color:#ffd0d6}#b-buy:disabled{opacity:.4;cursor:not-allowed}
 input.s.bad{border-color:var(--red);background:#ffd6da}
 #free{font:700 clamp(28px,4.4vh,46px) Fredoka,sans-serif;padding:8px 18px;border-radius:14px;border:4px solid var(--magic);background:var(--ink);color:#1d1b2e;width:min(100%,640px)}
 #free.bad{border-color:var(--red);background:#ffd6da}
@@ -126,6 +128,7 @@ input.s.bad{border-color:var(--red);background:#ffd6da}
       <button id="b-go">Strike!</button>
       <button id="b-say"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Hear word</button>
       <button id="b-sent">Hear sentence</button>
+      <button id="b-buy" title="Costs 1 heart">Buy a letter (1 heart)</button>
     </div>
     <p id="fb" aria-live="polite"></p>
   </div>
@@ -329,6 +332,8 @@ cou[gh]|😷|Cover your mouth when you cough.
 tou[gh]|💪|The rope was tough to cut.
 rou[gh]|🧱|The brick felt rough.`}
 ];
+const ROOMS=['Slime Pit','Bat Cave','Bubbling Swamp','Haunted Hall','Goblin Guardroom','Fire Pit','Phantom Tower','Troll Bridge','Lava Tunnels','Shadow Crypt'];
+ST.forEach((s,i)=>s.room=ROOMS[i]);
 ST.forEach(s=>s.words=s.w.trim().split('\n').map(l=>{const[m,e,t]=l.split('|');return{m,e,t,w:m.replace(/[\[\]]/g,'')}}));
 const BOSS={name:'Dragon',mname:'Word Dragon',mon:'dragon',c:'#e5484d'};
 const PER=4,BOSSWORDS=8,BOSSTIME=25;
@@ -363,6 +368,7 @@ function sfx(k){if(!sfxOn||!au())return;const t=AC.currentTime+.01;
  else if(k==='tick'){tone(1200,t,.05,'square',.04)}
  else if(k==='roar'){tone(120,t,.9,'sawtooth',.12,0,60);noise(t,.8,.3,300)}
  else if(k==='win'){[60,64,67,72,76,79,84].forEach((m,i)=>tone(N(m),t+i*.1,.5,'square',.06));[72,76,79,84].forEach(m=>tone(N(m),t+.8,1.4,'triangle',.07))}
+ else if(k==='buy'){[88,84,79].forEach((m,i)=>tone(N(m),t+i*.07,.2,'triangle',.08))}
  else if(k==='key'){tone(1800,t,.03,'square',.015)}
 }
 const PAT={dun:{p:.34,ch:[[45,48,52],[41,45,48],[43,47,50],[40,44,47]],mel:[69,72,71,69,76,74,72,71]},boss:{p:.2,ch:[[38,41,45],[34,38,41],[36,40,43],[33,37,40]],mel:[62,65,69,70,69,65,62,61]}};
@@ -403,12 +409,12 @@ function table(hi){if(!scores.length)return'';return`<table><tr><th>#</th><th>Kn
 function pickWords(i){const pool=ST[i].words,u=new Set(used[i]||[]);let fresh=pool.filter(w=>!u.has(w.w));if(fresh.length<PER){u.clear();fresh=pool}const out=shuffle(fresh).slice(0,PER);used[i]=[...u,...out.map(w=>w.w)];try{localStorage.setItem('sd-used',JSON.stringify(used))}catch(e){}return out}
 let stage=0,lives=3,list=[],wi=0,cur=null,busy=false,mode='pat',tleft=0,tint=null;
 const isBoss=()=>stage===10;
-function modeFor(i){return i<=2?'pat':i<=5?'mix':i<=7?'all':'free'}
+function modeFor(i){return i<=2?'mix':i<=5?'all':'free'}
 
-function drawMap(){let h='';for(let i=0;i<11;i++){const cls=i<stage?'done':i===stage?'now':'';h+=i===10?`<span class="node boss ${cls}" title="Dragon boss">B</span>`:`<span class="node ${cls}" title="Stage ${i+1}: ${ST[i].name}">${i+1}</span>`;
+function drawMap(){let h='';for(let i=0;i<11;i++){const cls=i<stage?'done':i===stage?'now':'';h+=i===10?`<span class="node boss ${cls}" title="Dragon boss">B</span>`:`<span class="node ${cls}" title="Room ${i+1}: ${ST[i].room}">${i+1}</span>`;
   if(i===4)h+=`<svg class="flag" viewBox="0 0 22 30" aria-label="Checkpoint"><path d="M4 2v27" stroke="${cp?'#4fe3c1':'#c9c1e0'}" stroke-width="3"/><path d="M5 3h14l-4 5 4 5H5z" fill="${cp?'#4fe3c1':'#5b5478'}"/></svg>`;else if(i<10)h+='<span class="link"></span>'}
   $('#map').innerHTML=h}
-function drawLives(){$('#lives').innerHTML=[0,1,2].map(i=>HEART.replace('class="heart"',`class="heart${i>=lives?' gone':''}"`)).join('')}
+function drawLives(){const bb=$('#b-buy');if(bb)bb.disabled=lives<=1;$('#lives').innerHTML=[0,1,2].map(i=>HEART.replace('class="heart"',`class="heart${i>=lives?' gone':''}"`)).join('')}
 function drawHp(){$('#mhp').innerHTML=list.map((_,i)=>`<span class="pip${i<wi?' gone':''}"></span>`).join('')}
 
 function overlay(html){$('#card').innerHTML=html;$('#ov').hidden=false;const b=$('#card .main');if(b)setTimeout(()=>b.focus(),50)}
@@ -416,10 +422,10 @@ function closeOv(){$('#ov').hidden=true}
 
 function title(){
   stopTimer();drawMap();
-  overlay(`<h2>Spelling Dungeon</h2><p>Spell your way through 10 stages to reach the Word Dragon.</p>
+  overlay(`<h2>Spelling Dungeon</h2><p>Spell your way through 10 rooms to reach the Word Dragon.</p>
   ${scores.length?'<p class="rule">Fastest knights</p>'+table(-1):''}
-  <ul><li>Look at the picture and listen to the word.</li><li>Fill in the missing letters. Later, spell the whole word!</li><li>You have 3 hearts in every stage.</li><li>Beat stage 5 to unlock the checkpoint.</li><li>The dragon gives you only ${BOSSTIME} seconds per word.</li><li>Beat the dragon to get on the scoreboard. Fastest total time wins! The clock pauses between rooms.</li></ul>
-  <div class="btns">${cp?'<button class="main" id="o-cp">Continue from stage 6</button><button id="o-new">New game</button>':'<button class="main" id="o-new">Start adventure</button>'}</div><a href="../../" style="font-weight:800;color:var(--soft);text-decoration:none">← All games</a>`);
+  <ul><li>Look at the picture and listen to the word.</li><li>Fill in the missing letters. Later, spell the whole word!</li><li>Each room's words share a secret spelling pattern.</li><li>You have 3 hearts in every room. Stuck? Trade a heart for a letter.</li><li>Beat room 5 to unlock the checkpoint.</li><li>The dragon gives you only ${BOSSTIME} seconds per word.</li><li>Beat the dragon to get on the scoreboard. Fastest total time wins! The clock pauses between rooms.</li></ul>
+  <div class="btns">${cp?'<button class="main" id="o-cp">Continue from room 6</button><button id="o-new">New game</button>':'<button class="main" id="o-new">Start adventure</button>'}</div><a href="../../" style="font-weight:800;color:var(--soft);text-decoration:none">← All games</a>`);
   $('#o-new').onclick=()=>{au();saveCp(false);runMs=0;saveTime();$('#clock').textContent='0:00';running=true;startStage(0)};
   if(cp)$('#o-cp').onclick=()=>{au();running=true;$('#clock').textContent=fmt(runMs);startStage(5)};
 }
@@ -432,10 +438,10 @@ function startStage(i){
   drawMap();drawLives();drawHp();
   $('#mname').textContent=S.mname;
   $('#monster').className='fighter';$('#monster').innerHTML=MON[S.mon](S.c);
-  $('#stagelabel').innerHTML=isBoss()?'Boss: The Word Dragon<small>All patterns, beat the clock!</small>':`Stage ${i+1}: ${ST[i].name}<small>${ST[i].rule}</small>`;
-  const how={pat:'Fill in the missing pattern letters.',mix:'More letters are missing now.',all:'Every letter is missing. The boxes show how long the word is.',free:'Type the whole word. No boxes to help!'}[mode];
+  $('#stagelabel').innerHTML=isBoss()?'Boss: The Word Dragon<small>Beat the clock!</small>':`Room ${i+1}: ${ST[i].room}<small>Can you spot the pattern?</small>`;
+  const how={mix:'Fill in the missing letters.',all:'Every letter is missing now. The boxes show how long the word is.',free:'Type the whole word. No boxes to help!'}[mode];
   overlay(isBoss()?`<h2>The Word Dragon</h2><p class="rule">Spell ${BOSSWORDS} words to defeat it</p><p>Words come from every stage. You have ${BOSSTIME} seconds for each word and 3 hearts.</p><div class="btns"><button class="main" id="o-go">Fight!</button></div>`
-   :`<h2>Stage ${i+1}: ${ST[i].name}</h2><p class="rule">${ST[i].rule}</p><p class="ex">Examples: ${ST[i].ex}</p><p>${how}</p><div class="btns"><button class="main" id="o-go">Enter the room</button></div>`);
+   :`<h2>Room ${i+1}: ${ST[i].room}</h2><p class="rule">A ${ST[i].mname} blocks the way!</p><p>${how}</p><p class="ex">All the words in this room share a spelling pattern. Can you figure it out?</p><div class="btns"><button class="main" id="o-go">Enter the room</button></div>`);
   if(isBoss())sfx('roar');
   $('#o-go').onclick=()=>{closeOv();nextWord()};
 }
@@ -443,8 +449,7 @@ function blanksFor(w){
   const m=w.m;const idx=[];let k=0,inB=false;const pat=new Set();
   for(const ch of m){if(ch==='['){inB=true;continue}if(ch===']'){inB=false;continue}if(inB)pat.add(k);k++}
   if(mode==='all')return new Set([...Array(w.w.length).keys()]);
-  if(mode==='pat')return pat;
-  const others=shuffle([...Array(w.w.length).keys()].filter(i=>!pat.has(i))).slice(0,Math.max(1,Math.round(w.w.length*.25)));
+  const others=shuffle([...Array(w.w.length).keys()].filter(i=>!pat.has(i))).slice(0,Math.max(1,Math.round(w.w.length*(.3+.12*stage))));
   return new Set([...pat,...others]);
 }
 function nextWord(){
@@ -456,7 +461,7 @@ function nextWord(){
   say(`${cur.w}. ${cur.t} ${cur.w}.`);
   if(isBoss())startTimer();
 }
-$('#slots').addEventListener('input',e=>{const t=e.target;if(!t.matches('input.s'))return;t.value=t.value.replace(/[^a-z]/gi,'').slice(-1).toLowerCase();t.classList.remove('bad');sfx('key');if(t.value){const all=[...$('#slots').querySelectorAll('input.s')],n=all[all.indexOf(t)+1];if(n)n.focus()}});
+$('#slots').addEventListener('input',e=>{const t=e.target;if(!t.matches('input.s'))return;t.value=t.value.replace(/[^a-z]/gi,'').slice(-1).toLowerCase();t.classList.remove('bad');sfx('key');if(t.value){const all=[...$('#slots').querySelectorAll('input.s')],n=all.slice(all.indexOf(t)+1).find(x=>!x.readOnly);if(n)n.focus()}});
 $('#slots').addEventListener('keydown',e=>{const t=e.target;if(!t.matches('input.s'))return;const all=[...$('#slots').querySelectorAll('input.s')],i=all.indexOf(t);
   if(e.key==='Enter'){e.preventDefault();check();return}
   if(e.key==='Backspace'&&!t.value&&i>0){e.preventDefault();all[i-1].value='';all[i-1].focus()}
@@ -467,6 +472,14 @@ $('#form').addEventListener('submit',e=>e.preventDefault());
 $('#b-go').addEventListener('click',check);
 $('#b-say').addEventListener('click',()=>{if(cur)say(cur.w)});
 $('#b-sent').addEventListener('click',()=>{if(cur)say(cur.t)});
+$('#b-buy').addEventListener('click',()=>{
+  if(busy||!cur||lives<=1||!$('#ov').hidden)return;
+  if(mode==='free'){const v=$('#free').value.trim().toLowerCase();let k=0;while(k<v.length&&v[k]===cur.w[k])k++;if(k>=cur.w.length)return;
+    $('#free').value=cur.w.slice(0,k+1);$('#free').classList.remove('bad');$('#free').focus()}
+  else{const ins=[...$('#slots').querySelectorAll('input.s')].filter(x=>!x.readOnly);const t=ins.find(x=>x.value!==cur.w[+x.dataset.i]);if(!t)return;
+    t.value=cur.w[+t.dataset.i];t.readOnly=true;t.classList.remove('bad');t.classList.add('given');const n=ins.find(x=>x!==t&&!x.value);if(n)n.focus()}
+  lives--;drawLives();sfx('buy');$('#fb').textContent='You traded a heart for a letter.';$('#fb').className='no';
+});
 
 function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),600)}
 function check(){
@@ -503,13 +516,13 @@ function win(){
   sfx('clear');
   const nowCp=stage===4&&!cp;if(nowCp){saveCp(true);setTimeout(()=>sfx('cp'),700)}
   stage++;drawMap();
-  overlay(`<h2>Room cleared!</h2>${nowCp?'<p class="rule">Checkpoint reached!</p><p>If you fall from here on, you restart at stage 6, not the beginning.</p>':`<p>You beat ${ST[stage-1].mname} with ${lives} ${lives===1?'heart':'hearts'} left.</p>`}<div class="btns"><button class="main" id="o-next">${stage===10?'Face the dragon':'Next room'}</button></div>`);
+  overlay(`<h2>Room cleared!</h2>${nowCp?'<p class="rule">Checkpoint reached!</p><p>If you fall from here on, you restart at room 6, not the beginning.</p>':`<p>You beat the ${ST[stage-1].mname} with ${lives} ${lives===1?'heart':'hearts'} left.</p>`}<p class="rule">The pattern: ${ST[stage-1].rule}</p><p class="ex">${ST[stage-1].ex}</p><div class="btns"><button class="main" id="o-next">${stage===10?'Face the dragon':'Next room'}</button></div>`);
   $('#o-next').onclick=()=>startStage(stage);
 }
 function lose(){
   sfx('over');$('#knight').classList.add('dead');
   const back=cp?5:0;
-  overlay(`<h2>Out of hearts!</h2><p>${cp?'Good news: you reached the checkpoint.':'No checkpoint yet. Back to the dungeon entrance!'}</p><p class="rule">Restart at stage ${back+1}</p><div class="btns"><button class="main" id="o-retry">Try again</button></div>`);
+  overlay(`<h2>Out of hearts!</h2><p>${cp?'Good news: you reached the checkpoint.':'No checkpoint yet. Back to the dungeon entrance!'}</p><p class="rule">Restart at room ${back+1}</p><div class="btns"><button class="main" id="o-retry">Try again</button></div>`);
   $('#o-retry').onclick=()=>{$('#knight').classList.remove('dead');startStage(back)};
 }
 function startTimer(){stopTimer();tleft=BOSSTIME;$('#timer').hidden=false;$('#tbar').style.width='100%';
