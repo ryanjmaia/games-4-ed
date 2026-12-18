@@ -39,6 +39,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-o
 <header id="top">
   <h1>Spelling Dungeon</h1>
   <nav id="map" aria-label="Stages"></nav>
+  <span id="clock" title="Total time" aria-label="Total time">0:00</span>
   <button class="tog" id="b-music" aria-pressed="false">Music off</button>
   <button class="tog" id="b-sfx" aria-pressed="true">Sound on</button>
 </header>
@@ -140,6 +141,13 @@ input.s.bad{border-color:var(--red);background:#ffd6da}
 #card .ex{color:var(--soft)}
 #card .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 #card .main{background:var(--torch);color:#1d1b2e;font-size:22px;padding:14px 34px}
+#clock{font:700 clamp(16px,1.8vw,22px) Fredoka,sans-serif;color:var(--gold);background:#0d0c18;border-radius:10px;padding:6px 12px;font-variant-numeric:tabular-nums}
+#card table{border-collapse:collapse;font-size:clamp(16px,2.1vh,20px);min-width:min(100%,360px)}
+#card td,#card th{padding:4px 12px;text-align:left}#card th{color:var(--soft);font-size:15px}
+#card td.t{text-align:right;font-variant-numeric:tabular-nums;color:var(--gold)}#card tr.me td{background:#4fe3c133;color:var(--magic)}
+#card .big{font:700 clamp(40px,7vh,68px) Fredoka,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
+#nm{font:800 20px Nunito,sans-serif;padding:10px 14px;border-radius:12px;border:3px solid var(--magic);background:var(--ink);color:#1d1b2e;width:min(100%,260px);text-align:center}
+#card{max-height:94vh;overflow:auto}
 #card ul{text-align:left;margin:0;padding-left:22px;font-size:clamp(16px,2.1vh,20px)}
 </style>
 <div id="ov"><div id="card"></div></div>
@@ -382,6 +390,16 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 let used={};try{used=JSON.parse(localStorage.getItem('sd-used')||'{}')}catch(e){}
 let cp=false;try{cp=localStorage.getItem('sd-cp')==='1'}catch(e){}
 function saveCp(v){cp=v;try{localStorage.setItem('sd-cp',v?'1':'')}catch(e){}}
+// ---------- run clock and high scores ----------
+let runMs=0,lastTs=performance.now(),running=false;
+try{runMs=+localStorage.getItem('sd-time')||0}catch(e){}
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function saveTime(){try{localStorage.setItem('sd-time',String(Math.round(runMs)))}catch(e){}}
+let ctick=0;
+setInterval(()=>{const now=performance.now();if(running&&$('#ov').hidden&&!document.hidden){runMs+=now-lastTs;$('#clock').textContent=fmt(runMs);if(++ctick%8===0)saveTime()}lastTs=now},250);
+let scores=[];try{scores=JSON.parse(localStorage.getItem('sd-scores')||'[]')}catch(e){}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function table(hi){if(!scores.length)return'';return`<table><tr><th>#</th><th>Knight</th><th style="text-align:right">Time</th></tr>${scores.slice(0,10).map((x,i)=>`<tr class="${i===hi?'me':''}"><td>${i+1}</td><td>${esc(x.n)}</td><td class="t">${fmt(x.t)}</td></tr>`).join('')}</table>`}
 function pickWords(i){const pool=ST[i].words,u=new Set(used[i]||[]);let fresh=pool.filter(w=>!u.has(w.w));if(fresh.length<PER){u.clear();fresh=pool}const out=shuffle(fresh).slice(0,PER);used[i]=[...u,...out.map(w=>w.w)];try{localStorage.setItem('sd-used',JSON.stringify(used))}catch(e){}return out}
 let stage=0,lives=3,list=[],wi=0,cur=null,busy=false,mode='pat',tleft=0,tint=null;
 const isBoss=()=>stage===10;
@@ -399,10 +417,11 @@ function closeOv(){$('#ov').hidden=true}
 function title(){
   stopTimer();drawMap();
   overlay(`<h2>Spelling Dungeon</h2><p>Spell your way through 10 stages to reach the Word Dragon.</p>
-  <ul><li>Look at the picture and listen to the word.</li><li>Fill in the missing letters. Later, spell the whole word!</li><li>You have 3 hearts in every stage.</li><li>Beat stage 5 to unlock the checkpoint.</li><li>The dragon gives you only ${BOSSTIME} seconds per word.</li></ul>
+  ${scores.length?'<p class="rule">Fastest knights</p>'+table(-1):''}
+  <ul><li>Look at the picture and listen to the word.</li><li>Fill in the missing letters. Later, spell the whole word!</li><li>You have 3 hearts in every stage.</li><li>Beat stage 5 to unlock the checkpoint.</li><li>The dragon gives you only ${BOSSTIME} seconds per word.</li><li>Beat the dragon to get on the scoreboard. Fastest total time wins! The clock pauses between rooms.</li></ul>
   <div class="btns">${cp?'<button class="main" id="o-cp">Continue from stage 6</button><button id="o-new">New game</button>':'<button class="main" id="o-new">Start adventure</button>'}</div><a href="../../" style="font-weight:800;color:var(--soft);text-decoration:none">← All games</a>`);
-  $('#o-new').onclick=()=>{au();saveCp(false);startStage(0)};
-  if(cp)$('#o-cp').onclick=()=>{au();startStage(5)};
+  $('#o-new').onclick=()=>{au();saveCp(false);runMs=0;saveTime();$('#clock').textContent='0:00';running=true;startStage(0)};
+  if(cp)$('#o-cp').onclick=()=>{au();running=true;$('#clock').textContent=fmt(runMs);startStage(5)};
 }
 function startStage(i){
   stage=i;lives=3;wi=0;stopTimer();
@@ -475,9 +494,12 @@ function miss(bad,timeout){
 }
 function win(){
   $('#monster').classList.add('dead');
-  if(isBoss()){sfx('win');saveCp(false);drawMap();
-    overlay(`<h2>Victory!</h2><p class="rule">You defeated the Word Dragon!</p><p>You spelled your way through all 10 stages. The dungeon is yours, champion speller.</p><div class="btns"><button class="main" id="o-again">Play again</button></div>`);
-    $('#o-again').onclick=()=>startStage(0);return}
+  if(isBoss()){sfx('win');saveCp(false);drawMap();running=false;const final=Math.round(runMs);runMs=0;saveTime();
+    const rank=scores.filter(x=>x.t<=final).length,top=rank<10;
+    overlay(`<h2>Victory!</h2><p class="rule">You defeated the Word Dragon!</p><p>Your total time</p><div class="big">${fmt(final)}</div>${top?`<p>${rank===0?'A new record!':'You made the top 10!'} Type your name for the scoreboard.</p><form id="o-form" class="btns"><input id="nm" maxlength="14" placeholder="Your name" aria-label="Your name"><button class="main">Save score</button></form>`:'<p>Not quite fast enough for the top 10. Try again for a faster time!</p><div class="btns"><button class="main" id="o-again">Play again</button></div>'}${top?'':table(-1)}`);
+    if(top){setTimeout(()=>$('#nm').focus(),80);$('#o-form').onsubmit=e=>{e.preventDefault();const n=$('#nm').value.trim()||'Knight';scores.push({n,t:final,d:Date.now()});scores.sort((a,b)=>a.t-b.t);scores=scores.slice(0,10);try{localStorage.setItem('sd-scores',JSON.stringify(scores))}catch(err){}
+      const hi=scores.findIndex(x=>x.t===final&&x.n===n);overlay(`<h2>Scoreboard</h2>${table(hi)}<div class="btns"><button class="main" id="o-again">Play again</button></div>`);$('#o-again').onclick=title}}
+    else $('#o-again').onclick=title;return}
   sfx('clear');
   const nowCp=stage===4&&!cp;if(nowCp){saveCp(true);setTimeout(()=>sfx('cp'),700)}
   stage++;drawMap();
