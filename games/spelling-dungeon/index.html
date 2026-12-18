@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spelling Dungeon · Games 4 Ed</title>
+<meta name="description" content="Fight through ten dungeon rooms and a dragon boss by spelling words with patterns like -tion, -sion, ee, ea and silent letters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d1b2e;--stone:#2b2842;--stone2:#3a3657;--ink:#f6efe2;--soft:#c9c1e0;--torch:#ff9f1c;--magic:#4fe3c1;--red:#ff4d5e;--gold:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 20px;font-weight:800;background:var(--stone2);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+#top{flex:none;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px clamp(12px,2vw,28px);background:#151325;border-bottom:3px solid #0d0c18}
+#top h1{font-size:clamp(22px,2.6vw,34px);color:var(--torch);white-space:nowrap}
+#map{flex:1;display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}
+.node{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 15px Fredoka,sans-serif;background:var(--stone);color:var(--soft);border:3px solid #0d0c18}
+.node.done{background:var(--magic);color:#10202a}
+.node.now{background:var(--torch);color:#1d1b2e;transform:scale(1.15)}
+.node.boss{width:44px;height:44px;border-radius:12px;background:#5a1f2a;color:#ffd0d6}
+.flag{width:22px;height:30px}
+.link{width:10px;height:3px;background:#3a3657;border-radius:2px}
+.tog{min-height:40px;padding:6px 14px;font-size:15px}
+.tog[aria-pressed=true]{background:var(--magic);color:#10202a}
+</style>
+<div id="app">
+<header id="top">
+  <h1>Spelling Dungeon</h1>
+  <nav id="map" aria-label="Stages"></nav>
+  <button class="tog" id="b-music" aria-pressed="false">Music off</button>
+  <button class="tog" id="b-sfx" aria-pressed="true">Sound on</button>
+</header>
+
+<style>
+#arena{position:relative;flex:0 0 40%;min-height:200px;background:linear-gradient(#262340 0 72%,#1a1830 72%);overflow:hidden;border-bottom:4px solid #0d0c18}
+#arena .bricks{position:absolute;inset:0 0 28% 0;background-image:linear-gradient(#1d1b2e 2px,transparent 2px),linear-gradient(90deg,#1d1b2e 2px,transparent 2px);background-size:80px 40px;opacity:.55}
+.torch{position:absolute;top:12%;width:26px;height:70px}
+.torch.l{left:34%}.torch.r{right:34%}
+.flame{transform-origin:13px 30px;animation:flick .25s infinite alternate}
+@keyframes flick{to{transform:scale(1.08,.92) rotate(3deg)}}
+.fighter{position:absolute;bottom:8%;height:78%;transition:transform .2s}
+#knight{left:12%}
+#monster{right:12%}
+.fighter svg{height:100%;width:auto;display:block}
+.bar{position:absolute;top:4%;width:30%;font:700 16px Fredoka,sans-serif}
+.bar.k{left:4%}.bar.m{right:4%;text-align:right}
+.hp{display:flex;gap:6px;margin-top:4px}
+.bar.m .hp{justify-content:flex-end}
+.heart{width:28px;height:26px}
+.pip{width:22px;height:22px;border-radius:6px;background:var(--red);border:3px solid #0d0c18}
+.pip.gone{background:#3a3657}
+.heart.gone path{fill:#3a3657}
+.lunge-r{animation:lr .45s}.lunge-l{animation:ll .45s}
+@keyframes lr{40%{transform:translateX(38vw)}}
+@keyframes ll{40%{transform:translateX(-38vw)}}
+.ouch{animation:ouch .5s}
+@keyframes ouch{20%,60%{filter:brightness(2.4) saturate(0);transform:translateX(10px)}40%,80%{transform:translateX(-10px)}}
+.dead{animation:die .8s forwards}
+@keyframes die{to{transform:translateY(30%) scale(.6) rotate(18deg);opacity:0}}
+#slash{position:absolute;right:14%;top:20%;width:26%;opacity:0;pointer-events:none}
+#slash.go{animation:slash .35s}
+@keyframes slash{0%{opacity:0;transform:scale(.6) rotate(-20deg)}40%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+#flash{position:absolute;inset:0;background:var(--red);opacity:0;pointer-events:none}
+#flash.go{animation:fl .4s}
+@keyframes fl{30%{opacity:.35}}
+#stagelabel{position:absolute;left:50%;top:4%;transform:translateX(-50%);text-align:center;font:700 clamp(18px,2.2vw,28px) Fredoka,sans-serif;color:var(--gold);text-shadow:0 3px 0 #0d0c18;white-space:nowrap}
+#stagelabel small{display:block;font:800 clamp(14px,1.4vw,18px) Nunito,sans-serif;color:var(--soft)}
+</style>
+<section id="arena" aria-label="Battle">
+  <div class="bricks"></div>
+  <svg class="torch l" viewBox="0 0 26 70"><rect x="10" y="30" width="6" height="40" fill="#6b4a2b"/><g class="flame"><path d="M13 2c8 10 10 18 0 30C3 20 5 12 13 2z" fill="#ff9f1c"/><path d="M13 12c4 6 5 10 0 18-5-8-4-12 0-18z" fill="#ffd23f"/></g></svg>
+  <svg class="torch r" viewBox="0 0 26 70"><rect x="10" y="30" width="6" height="40" fill="#6b4a2b"/><g class="flame"><path d="M13 2c8 10 10 18 0 30C3 20 5 12 13 2z" fill="#ff9f1c"/><path d="M13 12c4 6 5 10 0 18-5-8-4-12 0-18z" fill="#ffd23f"/></g></svg>
+  <div class="bar k">Knight<div class="hp" id="lives"></div></div>
+  <div class="bar m"><span id="mname">Monster</span><div class="hp" id="mhp"></div></div>
+  <div id="stagelabel"></div>
+  <div class="fighter" id="knight"></div>
+  <div class="fighter" id="monster"></div>
+  <svg id="slash" viewBox="0 0 100 100"><path d="M10 90Q40 40 92 8" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M10 90Q40 40 92 8" fill="none" stroke="#4fe3c1" stroke-width="4" stroke-linecap="round"/></svg>
+  <div id="flash"></div>
+</section>
+
+<style>
+#play{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:clamp(12px,2vw,28px);padding:clamp(12px,2vh,26px) clamp(12px,3vw,48px);max-width:1500px;width:100%;margin:0 auto}
+#pic{background:var(--ink);border-radius:24px;border:6px solid var(--torch);display:grid;place-items:center;position:relative;min-height:0}
+#emoji{font-size:clamp(70px,16vh,170px);line-height:1}
+#timer{position:absolute;left:10px;right:10px;bottom:10px;height:14px;border-radius:8px;background:#e5dccb;overflow:hidden}
+#timer i{display:block;height:100%;width:100%;background:var(--red);transition:width .2s linear}
+#work{display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.8vh,20px);min-height:0}
+#prompt{font-size:clamp(18px,2.2vh,24px);color:var(--soft);font-weight:800;margin:0}
+#slots{display:flex;flex-wrap:wrap;gap:clamp(4px,.5vw,8px)}
+.s{width:clamp(36px,3.6vw,58px);height:clamp(46px,7vh,72px);border-radius:12px;font:700 clamp(26px,4vh,42px) Fredoka,sans-serif;text-align:center;text-transform:lowercase;display:grid;place-items:center}
+.s.fix{background:var(--stone2);color:var(--ink)}
+input.s{background:var(--ink);color:#1d1b2e;border:4px solid var(--magic);padding:0}
+input.s.bad{border-color:var(--red);background:#ffd6da}
+#free{font:700 clamp(28px,4.4vh,46px) Fredoka,sans-serif;padding:8px 18px;border-radius:14px;border:4px solid var(--magic);background:var(--ink);color:#1d1b2e;width:min(100%,640px)}
+#free.bad{border-color:var(--red);background:#ffd6da}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#b-go{background:var(--torch);color:#1d1b2e;font-size:22px;padding-inline:30px}
+#fb{min-height:1.5em;font-weight:800;font-size:clamp(18px,2.3vh,24px);margin:0}
+#fb.ok{color:var(--magic)}#fb.no{color:#ff9aa5}
+.ico{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+@media(max-width:700px){#play{grid-template-columns:minmax(0,1fr)}#pic{min-height:120px}}
+</style>
+<main id="play">
+  <div id="pic"><span id="emoji" aria-hidden="true"></span><div id="timer" hidden><i id="tbar"></i></div></div>
+  <div id="work">
+    <p id="prompt"></p>
+    <form id="form" autocomplete="off">
+      <div id="slots"></div>
+      <input id="free" hidden autocapitalize="off" spellcheck="false" aria-label="Type the word">
+    </form>
+    <div class="row">
+      <button id="b-go">Strike!</button>
+      <button id="b-say"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Hear word</button>
+      <button id="b-sent">Hear sentence</button>
+    </div>
+    <p id="fb" aria-live="polite"></p>
+  </div>
+</main>
+</div>
+
+<style>
+#ov{position:fixed;inset:0;background:rgba(13,12,24,.82);display:grid;place-items:center;z-index:5;padding:16px}
+#card{background:var(--stone);border:5px solid var(--torch);border-radius:28px;padding:clamp(22px,4vh,44px) clamp(22px,4vw,56px);max-width:760px;width:100%;text-align:center;display:grid;gap:16px;justify-items:center;box-shadow:0 14px 0 #0d0c18}
+#card h2{font-size:clamp(32px,5vh,52px);color:var(--gold)}
+#card p{margin:0;font-size:clamp(18px,2.4vh,24px)}
+#card .rule{font:700 clamp(22px,3.4vh,34px) Fredoka,sans-serif;color:var(--magic)}
+#card .ex{color:var(--soft)}
+#card .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#card .main{background:var(--torch);color:#1d1b2e;font-size:22px;padding:14px 34px}
+#card ul{text-align:left;margin:0;padding-left:22px;font-size:clamp(16px,2.1vh,20px)}
+</style>
+<div id="ov"><div id="card"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+
+// ---------- word bank: [pattern] marks the letters each stage teaches ----------
+const ST=[
+{name:'Double E',rule:'EE says "ee"',ex:'sheep, freezer, sneeze',mon:'slime',c:'#7ad957',mname:'Green Slime',
+w:`sn[ee]ze|🤧|Pepper makes me sneeze.
+fr[ee]zer|🧊|Put the ice cream in the freezer.
+b[ee]hive|🐝|The bees fly back to the beehive.
+ch[ee]se|🧀|The mouse nibbled the cheese.
+sh[ee]p|🐑|The sheep has thick wool.
+qu[ee]n|👸|The queen wore a golden crown.
+scr[ee]n|🖥️|Look at the computer screen.
+coff[ee]|☕|Dad drinks hot coffee in the morning.
+chimpanz[ee]|🐒|The chimpanzee swung from the tree.
+sevent[ee]n|🎂|My cousin just turned seventeen.
+n[ee]dle|🧵|Thread the needle so we can sew.
+t[ee]th|🦷|Brush your teeth every night.
+str[ee]t|🚦|Look both ways before you cross the street.
+gr[ee]nhouse|🌱|Tomatoes grow in the greenhouse.
+b[ee]tle|🐞|A ladybug is a kind of beetle.
+volunt[ee]r|🙋|I will volunteer to help clean up.`},
+{name:'E A Team',rule:'EA can say "ee" too',ex:'eagle, peanut, appealing',mon:'bat',c:'#a77bff',mname:'Cave Bat',
+w:`[ea]gle|🦅|The eagle soared over the mountain.
+p[ea]cock|🦚|The peacock spread its colorful tail.
+p[ea]nut|🥜|I love peanut butter sandwiches.
+s[ea]shell|🐚|I found a seashell at the beach.
+t[ea]cher|🧑‍🏫|Our teacher read us a story.
+str[ea]m|🏞️|Fish swim in the stream.
+h[ea]ter|🔥|Turn on the heater when it is cold.
+wh[ea]t|🌾|Bread is made from wheat.
+dr[ea]m|💭|I had a dream about flying.
+app[ea]ling|😋|The pizza looks very appealing.
+s[ea]son|🍂|Fall is my favorite season.
+r[ea]son|🤔|What is the reason you are late?
+ben[ea]th|⬇️|The cat hid beneath the bed.
+sp[ea]ker|🔊|Turn up the speaker so we can hear.
+l[ea]der|🚩|The leader marched in front of the parade.
+squ[ea]k|🐭|The mouse gave a tiny squeak.`},
+{name:'Word Smash',rule:'Two words join to make one',ex:'pop + corn = popcorn',mon:'slime',c:'#4fb3ff',mname:'Blue Slime',
+w:`pop[corn]|🍿|We ate popcorn at the movies.
+cup[cake]|🧁|I put sprinkles on my cupcake.
+rain[bow]|🌈|A rainbow appeared after the storm.
+snow[flake]|❄️|Every snowflake is different.
+sun[flower]|🌻|The sunflower grew taller than me.
+butter[fly]|🦋|A butterfly landed on the flower.
+fire[works]|🎆|We watched fireworks light up the sky.
+skate[board]|🛹|She rode her skateboard to the park.
+earth[quake]|🌍|The earthquake shook the whole house.
+pan[cake]|🥞|Dad flipped a pancake in the pan.
+star[fish]|⭐|A starfish clung to the rock.
+back[pack]|🎒|Put your books in your backpack.
+key[board]|⌨️|Type your name on the keyboard.
+foot[ball]|🏈|He threw the football down the field.
+straw[berry]|🍓|The strawberry was sweet and red.
+water[melon]|🍉|Watermelon is juicy in the summer.`},
+{name:'I Before E',rule:'I before E, except after C',ex:'believe, shield, but receive',mon:'ghost',c:'#dfe7ff',mname:'Wailing Ghost',
+w:`bel[ie]ve|🦄|Do you believe in unicorns?
+f[ie]ld|⚽|The soccer field was muddy.
+sh[ie]ld|🛡️|The knight held up his shield.
+p[ie]ce|🍕|Can I have a piece of pizza?
+th[ie]f|🦹|The thief tried to steal the jewels.
+ch[ie]f|🧑‍🚒|The fire chief led the firefighters.
+ach[ie]ve|🏆|Work hard to achieve your goal.
+rel[ie]f|😌|What a relief, I found my keys!
+shr[ie]k|😱|She let out a loud shriek.
+f[ie]rce|🦁|The lion was fierce.
+n[ie]ce|👧|My niece is three years old.
+cook[ie]|🍪|I baked a chocolate chip cookie.
+rec[ei]ve|📬|Did you receive my letter?
+c[ei]ling|💡|The light hangs from the ceiling.
+rec[ei]pt|🧾|Keep the receipt from the store.
+dec[ei]ve|🎭|The trick was meant to deceive us.`},
+{name:'Shun Station',rule:'-TION says "shun"',ex:'motion, station, vacation',mon:'goblin',c:'#8fd14f',mname:'Goblin Guard',
+w:`mo[tion]|🏃|The car was in motion.
+lo[tion]|🧴|Put lotion on your dry skin.
+sta[tion]|🚉|The train stopped at the station.
+vaca[tion]|🏖️|We went to the beach on vacation.
+invita[tion]|💌|I got an invitation to the party.
+celebra[tion]|🎉|The party was a big celebration.
+direc[tion]|🧭|Which direction is north?
+ques[tion]|❓|Raise your hand to ask a question.
+addi[tion]|➕|Two plus two is an addition problem.
+collec[tion]|🧸|She has a teddy bear collection.
+frac[tion]|🍰|One half is a fraction.
+po[tion]|🧪|The wizard brewed a magic potion.
+elec[tion]|🗳️|We voted in the class election.
+construc[tion]|🏗️|The construction crew built a bridge.
+informa[tion]|📚|The library has lots of information.
+transporta[tion]|🚌|A bus is a kind of transportation.`},
+{name:'Sion Cavern',rule:'-SION says "zhun" or "shun"',ex:'television, explosion, mansion',mon:'bat',c:'#ff6b6b',mname:'Fire Bat',
+w:`televi[sion]|📺|We watched cartoons on television.
+explo[sion]|💥|The volcano made a huge explosion.
+deci[sion]|🤷|Picking one dessert was a hard decision.
+divi[sion]|➗|Twelve divided by three is division.
+colli[sion]|🚗|The bumper cars had a collision.
+confu[sion]|😵|The tricky map caused confusion.
+inva[sion]|👾|The aliens planned an invasion.
+vi[sion]|👓|Glasses help my vision.
+ero[sion]|🏜️|Wind and water cause erosion.
+illu[sion]|🎩|The magic trick was an illusion.
+man[sion]|🏰|The rich family lived in a mansion.
+ten[sion]|😬|There was tension before the big game.
+expan[sion]|🎈|The balloon popped from too much expansion.
+profes[sion]|👩‍⚕️|Being a doctor is a profession.
+excur[sion]|🗺️|Our class went on an excursion.
+permis[sion]|✋|Ask for permission to leave the room.`},
+{name:'Ous Tower',rule:'-OUS says "us" and means full of',ex:'famous, nervous, delicious',mon:'ghost',c:'#c39bff',mname:'Purple Phantom',
+w:`danger[ous]|⚠️|Hot lava is dangerous.
+fam[ous]|🌟|The singer is famous all over the world.
+nerv[ous]|😰|I was nervous before the test.
+enorm[ous]|🐘|The elephant is enormous.
+delici[ous]|🍩|This donut is delicious.
+curi[ous]|🐱|The curious cat peeked in the box.
+poison[ous]|🐍|Some snakes are poisonous.
+mountain[ous]|🏔️|The land was rocky and mountainous.
+jeal[ous]|😒|He was jealous of his brother's new toy.
+gener[ous]|🎁|She was generous and shared her snack.
+furi[ous]|😡|The giant was furious.
+adventur[ous]|🧗|The adventurous girl climbed the cliff.
+humor[ous]|😂|The story was so humorous.
+glori[ous]|🌅|What a glorious sunrise!
+mysteri[ous]|🕵️|A mysterious box appeared at the door.
+joy[ous]|🥳|The wedding was a joyous day.`},
+{name:'Silent Crypt',rule:'Some letters are silent',ex:'knight, wrench, thumb, castle',mon:'goblin',c:'#9aa4b0',mname:'Stone Troll',
+w:`[k]night|⚔️|The knight rode into battle.
+[k]nife|🔪|Cut the bread with a knife.
+[k]nuckle|👊|I bumped my knuckle on the door.
+[k]nee|🦵|I scraped my knee on the sidewalk.
+[w]rench|🔧|Tighten the bolt with a wrench.
+[w]rist|⌚|She wears a watch on her wrist.
+[w]reath|🎄|A wreath hangs on our front door.
+[w]rite|✍️|Write your name at the top.
+thum[b]|👍|Show me a thumbs up with your thumb.
+clim[b]|🐵|Monkeys climb trees.
+lam[b]|🐑|The lamb stayed close to its mother.
+g[h]ost|👻|The ghost floated down the hall.
+whis[t]le|📣|The coach blew the whistle.
+cas[t]le|🏰|The king lived in a stone castle.
+s[c]issors|✂️|Cut the paper with scissors.
+is[l]and|🏝️|The pirates landed on an island.`},
+{name:'Ture Tunnels',rule:'-TURE says "cher"',ex:'picture, nature, adventure',mon:'slime',c:'#ffa94d',mname:'Lava Slime',
+w:`adven[ture]|⛰️|We went on a jungle adventure.
+crea[ture]|🐲|A strange creature lived in the cave.
+pic[ture]|🖼️|Draw a picture of your family.
+furni[ture]|🛋️|The couch is my favorite furniture.
+na[ture]|🌳|We took a walk in nature.
+sculp[ture]|🗿|The sculpture was carved from stone.
+tempera[ture]|🌡️|The temperature dropped below freezing.
+signa[ture]|✒️|Write your signature at the bottom.
+mix[ture]|🥣|Stir the cake mixture.
+cap[ture]|🕸️|The spider web will capture the fly.
+punc[ture]|📌|A nail made a puncture in the tire.
+depar[ture]|🛫|Our flight's departure is at noon.
+struc[ture]|🏛️|The bridge is a strong structure.
+fu[ture]|🚀|In the future, I will fly to Mars.
+pas[ture]|🐄|The cows ate grass in the pasture.
+lec[ture]|🎓|The professor gave a long lecture.`},
+{name:'Phantom F',rule:'PH and GH can say "f"',ex:'dolphin, trophy, laugh',mon:'bat',c:'#4fe3c1',mname:'Shadow Bat',
+w:`ele[ph]ant|🐘|The elephant sprayed water with its trunk.
+dol[ph]in|🐬|The dolphin jumped out of the water.
+al[ph]abet|🔤|Sing the alphabet song.
+tro[ph]y|🏆|Our team won the trophy.
+micro[ph]one|🎤|Sing into the microphone.
+tele[ph]one|☎️|The telephone rang twice.
+[ph]otograph|📷|Take a photograph of the sunset.
+gra[ph]|📊|Read the bar graph.
+[ph]armacy|💊|We picked up medicine at the pharmacy.
+ne[ph]ew|👦|My nephew loves dinosaurs.
+s[ph]ere|🔮|A ball is shaped like a sphere.
+ty[ph]oon|🌀|The typhoon brought heavy rain.
+lau[gh]|😆|The joke made me laugh.
+cou[gh]|😷|Cover your mouth when you cough.
+tou[gh]|💪|The rope was tough to cut.
+rou[gh]|🧱|The brick felt rough.`}
+];
+ST.forEach(s=>s.words=s.w.trim().split('\n').map(l=>{const[m,e,t]=l.split('|');return{m,e,t,w:m.replace(/[\[\]]/g,'')}}));
+const BOSS={name:'Dragon',mname:'Word Dragon',mon:'dragon',c:'#e5484d'};
+const PER=4,BOSSWORDS=8,BOSSTIME=25;
+
+// ---------- pictures ----------
+const O='stroke="#0d0c18" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const KNIGHT=`<svg viewBox="0 0 160 200"><g ${O}><path d="M50 190l6-50h48l6 50" fill="#5b6478"/><rect x="40" y="88" width="80" height="62" rx="14" fill="#b8c2d6"/><path d="M80 92v54" stroke="#8a95ab"/><circle cx="80" cy="62" r="32" fill="#cfd6e4"/><path d="M52 58h56v14H52z" fill="#3a3657"/><path d="M80 30c6-22 26-24 30-12-12 0-18 6-22 14" fill="#e5484d"/><path d="M128 104L150 22" stroke-width="7"/><path d="M128 104L150 22" stroke="#e8eef8" stroke-width="3"/><path d="M118 104h22" stroke="#ffd23f" stroke-width="7"/><path d="M12 92h40v40c0 18-20 28-20 28s-20-10-20-28z" fill="#4fe3c1"/><path d="M32 100v46M18 118h28" stroke="#ffd23f" stroke-width="4"/></g></svg>`;
+const eyes=(x1,x2,y,c='#fff')=>`<circle cx="${x1}" cy="${y}" r="11" fill="${c}" ${O}/><circle cx="${x2}" cy="${y}" r="11" fill="${c}" ${O}/><circle cx="${x1-3}" cy="${y+2}" r="5" fill="#0d0c18"/><circle cx="${x2-3}" cy="${y+2}" r="5" fill="#0d0c18"/>`;
+const MON={
+slime:c=>`<svg viewBox="0 0 200 200"><path d="M20 186c0-90 40-130 80-130s80 40 80 130z" fill="${c}" ${O}/><path d="M50 110c4-20 16-34 30-40" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6"/>${eyes(82,122,120)}<path d="M80 152q22 14 44 0" fill="none" ${O}/></svg>`,
+bat:c=>`<svg viewBox="0 0 200 200"><g ${O}><path d="M100 90L10 60l14 40-8 30 30-10 24 26z" fill="${c}"/><path d="M100 90l90-30-14 40 8 30-30-10-24 26z" fill="${c}"/><circle cx="100" cy="112" r="42" fill="${c}"/><path d="M70 80l-6-30 24 18M130 80l6-30-24 18" fill="${c}"/></g>${eyes(84,116,104,'#ffd23f')}<path d="M86 134l6 12 6-12M102 134l6 12 6-12" fill="#fff" ${O} stroke-width="3"/></svg>`,
+ghost:c=>`<svg viewBox="0 0 200 200"><path d="M40 190V96a60 60 0 0 1 120 0v94l-20-16-20 16-20-16-20 16-20-16z" fill="${c}" ${O}/>${eyes(80,120,100,'#fff')}<ellipse cx="100" cy="140" rx="14" ry="18" fill="#0d0c18"/></svg>`,
+goblin:c=>`<svg viewBox="0 0 200 200"><g ${O}><path d="M60 190l8-50h64l8 50" fill="#6b4a2b"/><rect x="56" y="110" width="88" height="50" rx="16" fill="${c}"/><path d="M40 70l-30-16 34 44M160 70l30-16-34 44" fill="${c}"/><circle cx="100" cy="80" r="46" fill="${c}"/><path d="M150 110l30-70" stroke="#6b4a2b" stroke-width="12"/><circle cx="180" cy="38" r="14" fill="#8a5a2b"/></g>${eyes(82,118,74,'#ffd23f')}<path d="M78 104h44l-6 10-6-8-6 8-6-8-6 8-6-8z" fill="#fff" ${O} stroke-width="3"/></svg>`,
+dragon:c=>`<svg viewBox="0 0 220 200"><g ${O}><path d="M120 120L210 40l-20 60 24 10-40 24z" fill="#9b2c35"/><path d="M60 190c-10-40 10-80 60-80s70 40 60 80z" fill="${c}"/><path d="M180 170c20 4 30-10 36-26" fill="none" stroke-width="10"/><path d="M90 120c-10-30-20-50-40-60" fill="none" stroke="${c}" stroke-width="30"/><path d="M90 120c-10-30-20-50-40-60" fill="none"/><path d="M8 66c0-30 24-46 52-40l20 20c4 20-10 34-30 34H24z" fill="${c}"/><path d="M40 28l-6-22 22 16M62 30l4-22 12 22" fill="#ffd23f"/><path d="M10 72h30" stroke-width="4"/><path d="M14 72l4 8 4-8M28 72l4 8 4-8" fill="#fff" stroke-width="3"/><path d="M96 150h70" stroke="#ffd0a0" stroke-width="18"/></g><circle cx="46" cy="46" r="9" fill="#ffd23f" ${O}/><path d="M46 40v12" stroke="#0d0c18" stroke-width="4"/></svg>`
+};
+$('#knight').innerHTML=KNIGHT;
+const HEART='<svg class="heart" viewBox="0 0 28 26"><path d="M14 24S2 16 2 8a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 16-12 16z" fill="#ff4d5e" stroke="#0d0c18" stroke-width="2.5"/></svg>';
+
+// ---------- sound ----------
+let AC=null,master=null,mus=null,sfxOn=true,musOn=false,mt=null,nt=0,st8=0,bossMus=false;
+try{sfxOn=localStorage.getItem('sd-sfx')!=='0'}catch(e){}
+function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);mus=AC.createGain();mus.gain.value=.5;mus.connect(master)}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,t,d,type,g,dest,f2){const o=AC.createOscillator(),v=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g||.15,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(dest||master);o.start(t);o.stop(t+d+.05)}
+function noise(t,d,g,fq,dest){const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),v=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fq||1500;v.gain.setValueAtTime(g||.3,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(v);v.connect(dest||master);s.start(t)}
+const N=m=>440*2**((m-69)/12);
+function sfx(k){if(!sfxOn||!au())return;const t=AC.currentTime+.01;
+ if(k==='slash'){noise(t,.18,.35,3000);tone(900,t,.15,'sawtooth',.05,0,300);tone(N(76),t+.12,.2,'triangle',.12);tone(N(83),t+.2,.3,'triangle',.12)}
+ else if(k==='hurt'){tone(300,t,.3,'sawtooth',.1,0,90);noise(t,.2,.3,400)}
+ else if(k==='clear'){[67,72,76,79,84].forEach((m,i)=>tone(N(m),t+i*.09,.35,'square',.06));[72,76,79].forEach(m=>tone(N(m+12),t+.5,.8,'triangle',.07))}
+ else if(k==='over'){[64,60,57,52].forEach((m,i)=>tone(N(m),t+i*.22,.4,'triangle',.12))}
+ else if(k==='cp'){[79,84,88,91].forEach((m,i)=>tone(N(m),t+i*.07,.5,'sine',.1))}
+ else if(k==='tick'){tone(1200,t,.05,'square',.04)}
+ else if(k==='roar'){tone(120,t,.9,'sawtooth',.12,0,60);noise(t,.8,.3,300)}
+ else if(k==='win'){[60,64,67,72,76,79,84].forEach((m,i)=>tone(N(m),t+i*.1,.5,'square',.06));[72,76,79,84].forEach(m=>tone(N(m),t+.8,1.4,'triangle',.07))}
+ else if(k==='key'){tone(1800,t,.03,'square',.015)}
+}
+const PAT={dun:{p:.34,ch:[[45,48,52],[41,45,48],[43,47,50],[40,44,47]],mel:[69,72,71,69,76,74,72,71]},boss:{p:.2,ch:[[38,41,45],[34,38,41],[36,40,43],[33,37,40]],mel:[62,65,69,70,69,65,62,61]}};
+function tick(){const P=bossMus?PAT.boss:PAT.dun;while(nt<AC.currentTime+.25){const bar=Math.floor(st8/8)%4,s=st8%8,ch=P.ch[bar];
+  if(s===0)ch.forEach(m=>tone(N(m+12),nt,P.p*7.5,'sine',.03,mus));
+  if(bossMus||s%2===0)tone(N(ch[0]-12),nt,P.p*1.4,'triangle',.08,mus);
+  if(s===0||s===4)noise(nt,.12,.25,120,mus);if(s===2||s===6)noise(nt,.05,.07,5000,mus);
+  if(Math.random()<.55)tone(N(P.mel[(st8*3+bar)%8]),nt,P.p*.9,'square',.018,mus);
+  st8++;nt+=P.p}}
+function setMusic(on){musOn=on;$('#b-music').textContent=on?'Music on':'Music off';$('#b-music').setAttribute('aria-pressed',on);clearInterval(mt);mt=null;if(on&&au()){st8=0;nt=AC.currentTime+.1;mt=setInterval(tick,80)}}
+function setSfx(on){sfxOn=on;$('#b-sfx').textContent=on?'Sound on':'Sound off';$('#b-sfx').setAttribute('aria-pressed',on);try{localStorage.setItem('sd-sfx',on?'1':'0')}catch(e){}}
+setSfx(sfxOn);
+$('#b-music').addEventListener('click',()=>setMusic(!musOn));
+$('#b-sfx').addEventListener('click',()=>setSfx(!sfxOn));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&musOn)setMusic(false)});
+
+// ---------- speech ----------
+let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/en-US/i.test(x.lang)&&/Google|Samantha|Natural/i.test(x.name))||v.find(x=>/en-US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function say(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);if(voice)u.voice=voice;u.rate=.85;u.pitch=1.05;if(mus&&AC){mus.gain.setTargetAtTime(.12,AC.currentTime,.1);u.onend=()=>mus.gain.setTargetAtTime(.5,AC.currentTime,.3)}speechSynthesis.speak(u)}catch(e){}}
+
+// ---------- game state ----------
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let used={};try{used=JSON.parse(localStorage.getItem('sd-used')||'{}')}catch(e){}
+let cp=false;try{cp=localStorage.getItem('sd-cp')==='1'}catch(e){}
+function saveCp(v){cp=v;try{localStorage.setItem('sd-cp',v?'1':'')}catch(e){}}
+function pickWords(i){const pool=ST[i].words,u=new Set(used[i]||[]);let fresh=pool.filter(w=>!u.has(w.w));if(fresh.length<PER){u.clear();fresh=pool}const out=shuffle(fresh).slice(0,PER);used[i]=[...u,...out.map(w=>w.w)];try{localStorage.setItem('sd-used',JSON.stringify(used))}catch(e){}return out}
+let stage=0,lives=3,list=[],wi=0,cur=null,busy=false,mode='pat',tleft=0,tint=null;
+const isBoss=()=>stage===10;
+function modeFor(i){return i<=2?'pat':i<=5?'mix':i<=7?'all':'free'}
+
+function drawMap(){let h='';for(let i=0;i<11;i++){const cls=i<stage?'done':i===stage?'now':'';h+=i===10?`<span class="node boss ${cls}" title="Dragon boss">B</span>`:`<span class="node ${cls}" title="Stage ${i+1}: ${ST[i].name}">${i+1}</span>`;
+  if(i===4)h+=`<svg class="flag" viewBox="0 0 22 30" aria-label="Checkpoint"><path d="M4 2v27" stroke="${cp?'#4fe3c1':'#c9c1e0'}" stroke-width="3"/><path d="M5 3h14l-4 5 4 5H5z" fill="${cp?'#4fe3c1':'#5b5478'}"/></svg>`;else if(i<10)h+='<span class="link"></span>'}
+  $('#map').innerHTML=h}
+function drawLives(){$('#lives').innerHTML=[0,1,2].map(i=>HEART.replace('class="heart"',`class="heart${i>=lives?' gone':''}"`)).join('')}
+function drawHp(){$('#mhp').innerHTML=list.map((_,i)=>`<span class="pip${i<wi?' gone':''}"></span>`).join('')}
+
+function overlay(html){$('#card').innerHTML=html;$('#ov').hidden=false;const b=$('#card .main');if(b)setTimeout(()=>b.focus(),50)}
+function closeOv(){$('#ov').hidden=true}
+
+function title(){
+  stopTimer();drawMap();
+  overlay(`<h2>Spelling Dungeon</h2><p>Spell your way through 10 stages to reach the Word Dragon.</p>
+  <ul><li>Look at the picture and listen to the word.</li><li>Fill in the missing letters. Later, spell the whole word!</li><li>You have 3 hearts in every stage.</li><li>Beat stage 5 to unlock the checkpoint.</li><li>The dragon gives you only ${BOSSTIME} seconds per word.</li></ul>
+  <div class="btns">${cp?'<button class="main" id="o-cp">Continue from stage 6</button><button id="o-new">New game</button>':'<button class="main" id="o-new">Start adventure</button>'}</div><a href="../../" style="font-weight:800;color:var(--soft);text-decoration:none">← All games</a>`);
+  $('#o-new').onclick=()=>{au();saveCp(false);startStage(0)};
+  if(cp)$('#o-cp').onclick=()=>{au();startStage(5)};
+}
+function startStage(i){
+  stage=i;lives=3;wi=0;stopTimer();
+  const S=isBoss()?BOSS:ST[i];
+  list=isBoss()?shuffle(ST.flatMap(s=>s.words)).slice(0,BOSSWORDS):pickWords(i);
+  mode=isBoss()?'free':modeFor(i);
+  bossMus=isBoss();
+  drawMap();drawLives();drawHp();
+  $('#mname').textContent=S.mname;
+  $('#monster').className='fighter';$('#monster').innerHTML=MON[S.mon](S.c);
+  $('#stagelabel').innerHTML=isBoss()?'Boss: The Word Dragon<small>All patterns, beat the clock!</small>':`Stage ${i+1}: ${ST[i].name}<small>${ST[i].rule}</small>`;
+  const how={pat:'Fill in the missing pattern letters.',mix:'More letters are missing now.',all:'Every letter is missing. The boxes show how long the word is.',free:'Type the whole word. No boxes to help!'}[mode];
+  overlay(isBoss()?`<h2>The Word Dragon</h2><p class="rule">Spell ${BOSSWORDS} words to defeat it</p><p>Words come from every stage. You have ${BOSSTIME} seconds for each word and 3 hearts.</p><div class="btns"><button class="main" id="o-go">Fight!</button></div>`
+   :`<h2>Stage ${i+1}: ${ST[i].name}</h2><p class="rule">${ST[i].rule}</p><p class="ex">Examples: ${ST[i].ex}</p><p>${how}</p><div class="btns"><button class="main" id="o-go">Enter the room</button></div>`);
+  if(isBoss())sfx('roar');
+  $('#o-go').onclick=()=>{closeOv();nextWord()};
+}
+function blanksFor(w){
+  const m=w.m;const idx=[];let k=0,inB=false;const pat=new Set();
+  for(const ch of m){if(ch==='['){inB=true;continue}if(ch===']'){inB=false;continue}if(inB)pat.add(k);k++}
+  if(mode==='all')return new Set([...Array(w.w.length).keys()]);
+  if(mode==='pat')return pat;
+  const others=shuffle([...Array(w.w.length).keys()].filter(i=>!pat.has(i))).slice(0,Math.max(1,Math.round(w.w.length*.25)));
+  return new Set([...pat,...others]);
+}
+function nextWord(){
+  busy=false;cur=list[wi];$('#emoji').textContent=cur.e;$('#fb').textContent='';$('#fb').className='';
+  if(mode==='free'){$('#slots').innerHTML='';$('#free').hidden=false;$('#free').value='';$('#free').className='';$('#prompt').textContent='Listen, then type the whole word.';setTimeout(()=>$('#free').focus(),30)}
+  else{$('#free').hidden=true;const b=blanksFor(cur);$('#prompt').textContent=mode==='all'?'Listen, then fill in every letter.':'Listen, then fill in the missing letters.';
+    $('#slots').innerHTML=[...cur.w].map((c,i)=>b.has(i)?`<input class="s" maxlength="1" data-i="${i}" aria-label="Letter ${i+1}">`:`<span class="s fix">${c}</span>`).join('');
+    setTimeout(()=>{const f=$('#slots input');if(f)f.focus()},30)}
+  say(`${cur.w}. ${cur.t} ${cur.w}.`);
+  if(isBoss())startTimer();
+}
+$('#slots').addEventListener('input',e=>{const t=e.target;if(!t.matches('input.s'))return;t.value=t.value.replace(/[^a-z]/gi,'').slice(-1).toLowerCase();t.classList.remove('bad');sfx('key');if(t.value){const all=[...$('#slots').querySelectorAll('input.s')],n=all[all.indexOf(t)+1];if(n)n.focus()}});
+$('#slots').addEventListener('keydown',e=>{const t=e.target;if(!t.matches('input.s'))return;const all=[...$('#slots').querySelectorAll('input.s')],i=all.indexOf(t);
+  if(e.key==='Enter'){e.preventDefault();check();return}
+  if(e.key==='Backspace'&&!t.value&&i>0){e.preventDefault();all[i-1].value='';all[i-1].focus()}
+  else if(e.key==='ArrowLeft'&&i>0)all[i-1].focus();else if(e.key==='ArrowRight'&&i<all.length-1)all[i+1].focus()});
+$('#free').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});
+$('#free').addEventListener('input',()=>{$('#free').classList.remove('bad');sfx('key')});
+$('#form').addEventListener('submit',e=>e.preventDefault());
+$('#b-go').addEventListener('click',check);
+$('#b-say').addEventListener('click',()=>{if(cur)say(cur.w)});
+$('#b-sent').addEventListener('click',()=>{if(cur)say(cur.t)});
+
+function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),600)}
+function check(){
+  if(busy||!cur||!$('#ov').hidden)return;
+  let ok,bad=[];
+  if(mode==='free'){const v=$('#free').value.trim().toLowerCase();if(!v)return;ok=v===cur.w}
+  else{const ins=[...$('#slots').querySelectorAll('input.s')];if(ins.some(x=>!x.value)){$('#fb').textContent='Fill in every box first.';$('#fb').className='no';return}
+    bad=ins.filter(x=>x.value!==cur.w[+x.dataset.i]);ok=!bad.length}
+  if(ok)hit();else miss(bad);
+}
+function hit(){
+  busy=true;stopTimer();wi++;drawHp();sfx('slash');anim($('#knight'),'lunge-r');
+  setTimeout(()=>{anim($('#slash'),'go');anim($('#monster'),'ouch')},180);
+  $('#fb').textContent=['Direct hit!','Great spelling!','Critical strike!','Perfect!'][Math.floor(Math.random()*4)]+` "${cur.w}"`;$('#fb').className='ok';
+  if(wi>=list.length)setTimeout(win,900);else setTimeout(nextWord,1300);
+}
+function miss(bad,timeout){
+  lives--;drawLives();sfx('hurt');anim($('#monster'),'lunge-l');setTimeout(()=>{anim($('#knight'),'ouch');anim($('#flash'),'go')},180);
+  if(timeout){$('#fb').textContent=`Too slow! The word was "${cur.w}".`;$('#fb').className='no'}
+  else if(mode==='free'){$('#free').classList.add('bad');$('#fb').textContent=lives?'Not quite. Listen again and try again!':'';$('#fb').className='no';$('#free').select()}
+  else{bad.forEach(x=>{x.classList.add('bad');x.value=''});$('#fb').textContent=lives?'Ouch! Fix the red boxes.':'';$('#fb').className='no';if(bad[0])bad[0].focus()}
+  if(lives<=0){busy=true;stopTimer();setTimeout(lose,900);return}
+  if(timeout){busy=true;list.push(list.splice(wi,1)[0]);setTimeout(nextWord,1800)}
+  else if(isBoss())startTimer();
+}
+function win(){
+  $('#monster').classList.add('dead');
+  if(isBoss()){sfx('win');saveCp(false);drawMap();
+    overlay(`<h2>Victory!</h2><p class="rule">You defeated the Word Dragon!</p><p>You spelled your way through all 10 stages. The dungeon is yours, champion speller.</p><div class="btns"><button class="main" id="o-again">Play again</button></div>`);
+    $('#o-again').onclick=()=>startStage(0);return}
+  sfx('clear');
+  const nowCp=stage===4&&!cp;if(nowCp){saveCp(true);setTimeout(()=>sfx('cp'),700)}
+  stage++;drawMap();
+  overlay(`<h2>Room cleared!</h2>${nowCp?'<p class="rule">Checkpoint reached!</p><p>If you fall from here on, you restart at stage 6, not the beginning.</p>':`<p>You beat ${ST[stage-1].mname} with ${lives} ${lives===1?'heart':'hearts'} left.</p>`}<div class="btns"><button class="main" id="o-next">${stage===10?'Face the dragon':'Next room'}</button></div>`);
+  $('#o-next').onclick=()=>startStage(stage);
+}
+function lose(){
+  sfx('over');$('#knight').classList.add('dead');
+  const back=cp?5:0;
+  overlay(`<h2>Out of hearts!</h2><p>${cp?'Good news: you reached the checkpoint.':'No checkpoint yet. Back to the dungeon entrance!'}</p><p class="rule">Restart at stage ${back+1}</p><div class="btns"><button class="main" id="o-retry">Try again</button></div>`);
+  $('#o-retry').onclick=()=>{$('#knight').classList.remove('dead');startStage(back)};
+}
+function startTimer(){stopTimer();tleft=BOSSTIME;$('#timer').hidden=false;$('#tbar').style.width='100%';
+  tint=setInterval(()=>{if(!$('#ov').hidden)return;tleft-=.2;$('#tbar').style.width=Math.max(0,tleft/BOSSTIME*100)+'%';
+    if(tleft<=5&&Math.abs(tleft-Math.round(tleft))<.1)sfx('tick');
+    if(tleft<=0){stopTimer();if(!busy)miss([],true)}},200)}
+function stopTimer(){clearInterval(tint);tint=null;$('#timer').hidden=true}
+
+title();
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Games 4 Ed
 
-Free browser learning games for kids: math facts, a science-themed math adventure, and the 50 states. No ads, no accounts, no tracking.
+Free browser learning games for kids: math facts, a science-themed math adventure, spelling, and the 50 states. No ads, no accounts, no tracking.
 
 ## How the site is organized
 
@@ -12,6 +12,7 @@ games/number-rally/index.html
 games/number-knight/index.html
 games/state-detective/index.html
 games/field-station-zero/index.html
+games/spelling-dungeon/index.html
 ```
 
 Each game is one self-contained HTML file. The site is static, so GitHub Pages serves it as-is with no build step.
