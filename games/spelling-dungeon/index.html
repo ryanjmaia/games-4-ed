@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Spelling Dungeon · Games 4 Ed</title>
 <meta name="description" content="Fight through ten dungeon rooms and a dragon boss by spelling words with patterns like -tion, -sion, ee, ea and silent letters.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,6 +33,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-o
 .flag{width:22px;height:30px}
 .link{width:10px;height:3px;background:#3a3657;border-radius:2px}
 .tog{min-height:40px;padding:6px 14px;font-size:15px}
+.tog svg{display:none}
 .tog[aria-pressed=true]{background:var(--magic);color:#10202a}
 </style>
 <div id="app">
@@ -40,8 +41,8 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-o
   <h1>Spelling Dungeon</h1>
   <nav id="map" aria-label="Stages"></nav>
   <span id="clock" title="Total time" aria-label="Total time">0:00</span>
-  <button class="tog" id="b-music" aria-pressed="false">Music off</button>
-  <button class="tog" id="b-sfx" aria-pressed="true">Sound on</button>
+  <button class="tog" id="b-music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg><span class="tx">Music off</span></button>
+  <button class="tog" id="b-sfx" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="tx">Sound on</span></button>
 </header>
 
 <style>
@@ -135,7 +136,7 @@ input.s.bad{border-color:var(--red);background:#ffd6da}
     <p id="prompt"></p>
     <form id="form" autocomplete="off">
       <div id="slots"></div>
-      <input id="free" hidden autocapitalize="off" spellcheck="false" aria-label="Type the word">
+      <input id="free" hidden autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Type the word">
     </form>
     <div class="row">
       <button id="b-go">Strike!</button>
@@ -187,6 +188,78 @@ input.s.bad{border-color:var(--red);background:#ffd6da}
 </style>
 <div id="ov"><div id="card"></div></div>
 <div id="fx" aria-hidden="true"></div>
+
+<style>
+/* ---------- phones (portrait) : desktop layout above is untouched ---------- */
+@media (max-width:700px){
+  body{overflow:auto;font-size:16px}
+  #app{height:auto;min-height:100dvh}
+  #top{gap:6px 8px;padding:8px 10px}
+  #top h1{font-size:clamp(17px,5.4vw,22px);flex:1}
+  #clock{order:2;font-size:15px;padding:4px 8px}
+  #b-music{order:3}#b-sfx{order:4}
+  .tog{min-height:38px;width:42px;padding:0;border-radius:10px;display:grid;place-items:center}
+  .tog .tx{display:none}.tog svg{display:block;width:20px;height:20px}
+  #map{order:5;flex:1 0 100%;gap:3px;flex-wrap:nowrap}
+  .node{width:22px;height:22px;font-size:11px;border-width:2px;flex:none}
+  .node.boss{width:28px;height:28px;border-radius:8px}
+  .node.now{transform:scale(1.12)}
+  .link{width:4px;height:2px;flex:none}
+  .flag{width:14px;height:20px;flex:none}
+  #arena{flex:0 0 auto;height:30vh;height:30svh;min-height:180px}
+  .fighter{height:66%;bottom:6%}
+  #knight{left:4%}#monster{right:4%}
+  .bar{font-size:13px;width:34%}
+  .heart{width:20px;height:19px}.pip{width:14px;height:14px;border-width:2px;border-radius:4px}.hp{gap:3px}
+  #stagelabel{top:auto;bottom:3%;font-size:15px;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+  #stagelabel small{display:none}
+  @keyframes lr{40%{transform:translateX(40vw)}}
+  @keyframes ll{40%{transform:translateX(-40vw)}}
+  #play{flex:none;display:grid;grid-template-columns:92px minmax(0,1fr);grid-template-areas:"pic prompt" "pic fb" "form form" "row row";gap:8px 12px;padding:12px}
+  #work{display:contents}
+  #pic{grid-area:pic;height:92px;border-width:4px;border-radius:16px}
+  #emoji{font-size:58px}
+  #timer{left:6px;right:6px;bottom:6px;height:8px}
+  #prompt{grid-area:prompt;font-size:15px;align-self:end}
+  #fb{grid-area:fb;font-size:15px;min-height:1.3em;align-self:start}
+  #form{grid-area:form}
+  #slots{gap:4px;flex-wrap:nowrap}
+  .s{flex:1 1 0;width:auto;max-width:44px;height:50px;font-size:26px;border-radius:9px}
+  input.s{border-width:3px}
+  #free{font-size:26px;width:100%;padding:8px 12px}
+  .row{grid-area:row;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row button{min-height:46px;padding:8px 10px;font-size:15px}
+  #b-go{grid-column:1/-1;font-size:20px}
+  #ov{padding:10px;align-items:start;overflow:auto}
+  #card{padding:20px 16px;gap:10px;border-radius:20px;border-width:4px;max-height:none}
+  #card h2{font-size:28px}
+  #card p,#card ul{font-size:15px}
+  #card .rule{font-size:20px}
+  #card .main{font-size:19px;padding:12px 24px}
+  #card .big{font-size:44px}
+  #fx .part{border-width:4px;border-radius:10px;margin-left:-4px}
+  #fx .part::before,#fx .part::after{width:6px;height:6px;top:5px}
+  #fx .call{font-size:34px;top:22%}
+}
+/* ---------- phones turned sideways ---------- */
+@media (max-height:500px) and (min-width:701px){
+  body{overflow:auto}
+  #app{height:auto;min-height:100dvh}
+  #top{padding:4px 12px}#top h1{font-size:18px}
+  #map{flex-wrap:nowrap;gap:3px}.link{width:6px;flex:none}.flag{flex:none;width:16px}
+  .node{width:24px;height:24px;font-size:12px;flex:none}.node.boss{width:30px;height:30px}
+  .tog{min-height:34px;width:40px;padding:0;display:grid;place-items:center}.tog .tx{display:none}.tog svg{display:block;width:19px;height:19px}
+  .row button{min-height:38px}
+  #arena{flex:0 0 auto;height:42vh;min-height:140px}
+  #stagelabel small{display:none}
+  #play{flex:none;grid-template-columns:110px minmax(0,1fr);padding:8px 16px;gap:12px}
+  #pic{height:110px;border-width:4px}#emoji{font-size:64px}
+  #work{gap:6px}
+  .s{height:44px;font-size:24px}
+  .row button{min-height:40px;padding:6px 12px;font-size:15px}
+  #card{padding:14px 18px;gap:8px}#card h2{font-size:26px}#card p,#card ul{font-size:15px}
+}
+</style>
 
 <script>
 {
@@ -549,8 +622,8 @@ function tick(){const M=MUS[musI],sp=60/M.bpm/4,D=DR[M.dr];
   if(s===0&&bar===0)noise(nt,.6,.08,6000,mus);
   st8++;nt+=sp}}
 function setMusicRoom(i){if(i===musI)return;musI=i;if(musOn&&AC){st8=0;nt=Math.max(nt,AC.currentTime+.05)}}
-function setMusic(on){musOn=on;$('#b-music').textContent=on?'Music on':'Music off';$('#b-music').setAttribute('aria-pressed',on);clearInterval(mt);mt=null;if(on&&au()){st8=0;nt=AC.currentTime+.1;mt=setInterval(tick,80)}}
-function setSfx(on){sfxOn=on;$('#b-sfx').textContent=on?'Sound on':'Sound off';$('#b-sfx').setAttribute('aria-pressed',on);try{localStorage.setItem('sd-sfx',on?'1':'0')}catch(e){}}
+function setMusic(on){musOn=on;$('#b-music .tx').textContent=on?'Music on':'Music off';$('#b-music').setAttribute('aria-label',on?'Music on':'Music off');$('#b-music').setAttribute('aria-pressed',on);clearInterval(mt);mt=null;if(on&&au()){st8=0;nt=AC.currentTime+.1;mt=setInterval(tick,80)}}
+function setSfx(on){sfxOn=on;$('#b-sfx .tx').textContent=on?'Sound on':'Sound off';$('#b-sfx').setAttribute('aria-label',on?'Sound on':'Sound off');$('#b-sfx').setAttribute('aria-pressed',on);try{localStorage.setItem('sd-sfx',on?'1':'0')}catch(e){}}
 setSfx(sfxOn);
 $('#b-music').addEventListener('click',()=>setMusic(!musOn));
 $('#b-sfx').addEventListener('click',()=>setSfx(!sfxOn));
@@ -627,7 +700,7 @@ function nextWord(){
   busy=false;cur=list[wi];$('#emoji').textContent=cur.e;$('#fb').textContent='';$('#fb').className='';
   if(mode==='free'){$('#slots').innerHTML='';$('#free').hidden=false;$('#free').value='';$('#free').className='';$('#prompt').textContent='Listen, then type the whole word.';setTimeout(()=>$('#free').focus(),30)}
   else{$('#free').hidden=true;const b=blanksFor(cur);$('#prompt').textContent=mode==='all'?'Listen, then fill in every letter.':'Listen, then fill in the missing letters.';
-    $('#slots').innerHTML=[...cur.w].map((c,i)=>b.has(i)?`<input class="s" maxlength="1" data-i="${i}" aria-label="Letter ${i+1}">`:`<span class="s fix">${c}</span>`).join('');
+    $('#slots').innerHTML=[...cur.w].map((c,i)=>b.has(i)?`<input class="s" maxlength="1" data-i="${i}" aria-label="Letter ${i+1}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go">`:`<span class="s fix">${c}</span>`).join('');
     setTimeout(()=>{const f=$('#slots input');if(f)f.focus()},30)}
   say(`${cur.w}. ${cur.t} ${cur.w}.`);
   if(isBoss())startTimer();
